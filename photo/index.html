@@ -1,854 +1,311 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pro Image Studio</title>
-    
-    <!-- Scripts & Fonts -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brandcyan: '#0891b2',
-                        brandcyanlight: '#22d3ee',
-                        brandgold: '#b45309',
-                    },
-                    fontFamily: {
-                        sans: ['SolaimanLipi', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <style>
-        :root {
-            --bg-gradient: radial-gradient(circle at top right, #e2e8f0, #f1f5f9);
-            --glass: rgba(255, 255, 255, 0.75);
-            --glass-border: rgba(0, 0, 0, 0.08);
-            --text-main: #0f172a;
-        }
-
-        .dark {
-            --bg-gradient: radial-gradient(circle at top right, #1e293b, #0a0f1d);
-            --glass: rgba(15, 23, 42, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --text-main: #f1f5f9;
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            background: var(--bg-gradient);
-            background-attachment: fixed;
-            color: var(--text-main);
-            font-family: 'SolaimanLipi', sans-serif;
-            min-height: 100vh;
-        }
-
-        .glass-panel {
-            background: var(--glass);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-        }
-
-        /* Custom scrollbar for tab navigation on mobile */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* Range Sliders */
-        input[type="range"] {
-            -webkit-appearance: none; appearance: none;
-            width: 100%; height: 6px;
-            background: rgba(148, 163, 184, 0.3);
-            border-radius: 10px; outline: none; cursor: pointer;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none; appearance: none;
-            width: 18px; height: 18px; border-radius: 50%;
-            background: #0891b2; border: 2px solid #ffffff;
-            box-shadow: 0 0 8px rgba(8, 145, 178, 0.5);
-            transition: transform 0.15s ease;
-        }
-
-        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
-
-        /* Crop Box Styles */
-        #cropOverlay {
-            position: absolute;
-            border: 2px dashed #22d3ee;
-            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
-            cursor: move;
-            display: none;
-        }
-        .crop-handle {
-            position: absolute; width: 10px; height: 10px;
-            background: #22d3ee; border: 1px solid #ffffff;
-        }
-        .handle-nw { top: -5px; left: -5px; cursor: nwse-resize; }
-        .handle-ne { top: -5px; right: -5px; cursor: nesw-resize; }
-        .handle-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
-        .handle-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ইমেজ স্টুডিও</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff3;--panel:#fff;--ink:#161b22;--mute:#5d6775;--line:#d9dee5;--acc:#2f55d4;--accink:#fff;--stage:#1b2028;--danger:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151a;--panel:#1b2028;--ink:#e8ecf1;--mute:#97a1ae;--line:#2c3440;--acc:#7b97ff;--accink:#0d1330;--stage:#0b0d11;--danger:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#12151a;--panel:#1b2028;--ink:#e8ecf1;--mute:#97a1ae;--line:#2c3440;--acc:#7b97ff;--accink:#0d1330;--stage:#0b0d11;--danger:#ff7b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Hind Siliguri',system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0;font-weight:700}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font-weight:500}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.btn.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+.btn.dng{color:var(--danger)}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:16px;padding:16px;max-width:1280px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:1fr;padding:10px}}
+.view{position:sticky;top:64px;align-self:start}
+@media(max-width:860px){.view{position:static}}
+.stagebox{background:var(--stage);border-radius:12px;min-height:280px;display:flex;align-items:center;justify-content:center;padding:12px;position:relative;overflow:hidden}
+.stage{position:relative;display:inline-block;max-width:100%;line-height:0;touch-action:none}
+canvas{max-width:100%;max-height:68vh;display:none;background:repeating-conic-gradient(#8885 0 25%,#0000 0 50%) 0 0/16px 16px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px 16px;text-align:center;color:var(--mute);cursor:pointer;background:var(--panel)}
+.drop:hover,.drop.over{border-color:var(--acc);color:var(--ink)}
+.drop b{display:block;font-size:17px;color:var(--ink)}
+.empty{color:#9aa3b0;text-align:center;padding:30px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.stats b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;overflow-x:auto}
+.tabs button{flex:1;border:0;background:none;padding:7px 10px;border-radius:7px;white-space:nowrap;color:var(--mute);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--accink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.card h3{margin:0 0 8px;font-size:14px;font-weight:600}
+.sec{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sec:last-child{border:0;margin:0;padding:0}
+.f{display:block;margin:8px 0;font-size:13px;color:var(--mute)}
+.f span.v{float:right;color:var(--ink);font-weight:600}
+input[type=number],input[type=text],select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px}
+input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pre{text-align:left;line-height:1.3}.pre small{display:block;color:var(--mute);font-size:12px}
+.hide{display:none!important}
+#ov{position:absolute;display:none;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move;touch-action:none}
+#ov i{position:absolute;width:20px;height:20px;background:var(--acc);border:2px solid #fff;border-radius:50%}
+#ov i[data-h=nw]{left:-10px;top:-10px;cursor:nwse-resize}#ov i[data-h=ne]{right:-10px;top:-10px;cursor:nesw-resize}
+#ov i[data-h=sw]{left:-10px;bottom:-10px;cursor:nesw-resize}#ov i[data-h=se]{right:-10px;bottom:-10px;cursor:nwse-resize}
+#ov::before,#ov::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff5,#fff5) 33.3% 0/1px 100% no-repeat,linear-gradient(#fff5,#fff5) 66.6% 0/1px 100% no-repeat}
+#ov::after{background:linear-gradient(#fff5,#fff5) 0 33.3%/100% 1px no-repeat,linear-gradient(#fff5,#fff5) 0 66.6%/100% 1px no-repeat}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:20}
+#toast.show{opacity:1}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+</style>
 </head>
-<body class="transition-colors duration-300">
+<body>
+<header>
+  <h1>ইমেজ স্টুডিও</h1>
+  <div class="row">
+    <button class="btn" id="undo" disabled title="Ctrl+Z">আনডু</button>
+    <button class="btn" id="redo" disabled title="Ctrl+Shift+Z">রিডু</button>
+    <button class="btn dng" id="reset" disabled>রিসেট</button>
+    <button class="btn" id="theme" aria-label="থিম বদলান">থিম</button>
+  </div>
+</header>
+<main>
+  <section class="view">
+    <div class="drop" id="drop"><b>ছবি বেছে নিন</b>অথবা এখানে ড্রপ করুন বা Ctrl+V দিয়ে পেস্ট করুন<input type="file" id="file" accept="image/*" hidden></div>
+    <div class="stagebox hide" id="sbox">
+      <div class="stage" id="stage"><canvas id="cv"></canvas><div id="ov"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
+    </div>
+    <div class="stats hide" id="stats">
+      <span>মূল: <b id="sOrig">-</b></span><span>আউটপুট: <b id="sDim">-</b></span><span>আনুমানিক: <b id="sEst">-</b></span>
+    </div>
+    <div class="row hide" id="cmpRow" style="margin-top:8px"><button class="btn" id="cmp">চেপে ধরে মূল ছবি দেখুন</button><button class="btn" id="copy">কপি করুন</button></div>
+  </section>
 
-    <!-- Sticky Navigation Header -->
-    <header class="glass-panel sticky top-0 z-50 px-4 py-3 shadow-sm flex items-center justify-between">
-        <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-lg bg-cyan-600 flex items-center justify-center text-white font-bold text-lg">S</div>
-            <span class="font-bold text-lg tracking-wide text-cyan-600 dark:text-cyan-400">satu.pro.bd</span>
-            <span class="hidden sm:inline-block text-xs bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 px-2 py-0.5 rounded-full font-medium">Pro Image Studio</span>
+  <section>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-t="size" aria-selected="true">সাইজ</button>
+      <button role="tab" data-t="crop" aria-selected="false">ক্রপ</button>
+      <button role="tab" data-t="adj" aria-selected="false">অ্যাডজাস্ট</button>
+      <button role="tab" data-t="ovl" aria-selected="false">ফ্রেম ও লোগো</button>
+      <button role="tab" data-t="out" aria-selected="false">সেভ</button>
+    </div>
+
+    <div class="card" data-p="size">
+      <div class="sec">
+        <div class="g3" id="modes">
+          <button class="btn on" data-m="scale">শতাংশ</button>
+          <button class="btn" data-m="dim">পিক্সেল</button>
+          <button class="btn" data-m="kb">টার্গেট KB</button>
         </div>
-        <div class="flex items-center gap-2">
-            <button id="themeToggleBtn" class="p-2 rounded-xl glass-panel hover:bg-black/5 dark:hover:bg-white/10 transition" title="Theme Toggle">
-                <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
-                <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-slate-700"></i>
-            </button>
-            <a href="#" onclick="location.reload()" class="p-2 rounded-xl glass-panel hover:bg-black/5 dark:hover:bg-white/10 transition text-slate-600 dark:text-slate-300" title="Reset Workspace">
-                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-            </a>
+        <div id="mScale"><label class="f">স্কেল <span class="v" id="scV">100%</span><input type="range" id="sc" min="5" max="200" value="100"></label></div>
+        <div id="mDim" class="hide">
+          <div class="g2"><label class="f">প্রস্থ (px)<input type="number" id="w" min="1"></label><label class="f">উচ্চতা (px)<input type="number" id="h" min="1"></label></div>
+          <label class="f"><input type="checkbox" id="lock" checked> অনুপাত ঠিক রাখুন</label>
+          <div class="g3" id="fits"><button class="btn on" data-f="fill">ফিল (কেটে)</button><button class="btn" data-f="fit">ফিট (ফাঁকা)</button><button class="btn" data-f="str">টেনে</button></div>
+          <p class="note">অনুপাত লক বন্ধ করলে ফিল, ফিট বা টানা বেছে নিন। টানলে ছবি বিকৃত হয়।</p>
         </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto p-3 sm:p-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            <!-- LEFT COLUMN: Canvas / Live Preview Studio (Sticky on Desktop) -->
-            <div class="lg:col-span-6 lg:sticky lg:top-20 space-y-4">
-                <div class="glass-panel rounded-3xl p-4 sm:p-5 shadow-xl">
-                    
-                    <!-- Upload Dropzone -->
-                    <div id="dropZone" class="border-2 border-dashed border-cyan-500/50 hover:border-cyan-500 rounded-2xl p-6 text-center cursor-pointer transition bg-cyan-500/5 hover:bg-cyan-500/10 flex flex-col items-center justify-center gap-3">
-                        <div class="p-3 bg-cyan-500/10 rounded-2xl text-cyan-600 dark:text-cyan-400">
-                            <i data-lucide="upload-cloud" class="w-8 h-8"></i>
-                        </div>
-                        <div>
-                            <p class="font-semibold text-sm sm:text-base text-slate-800 dark:text-slate-200" id="dropTitle">ছবি নির্বাচন করুন অথবা ড্রাগ করে আনুন</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Paste standard images or press Ctrl+V directly</p>
-                        </div>
-                        <input type="file" id="fileInput" accept="image/*" class="hidden">
-                    </div>
-
-                    <!-- Canvas Preview Container -->
-                    <div class="relative mt-4 w-full bg-slate-950/80 dark:bg-black rounded-2xl overflow-hidden flex items-center justify-center min-h-[300px] max-h-[500px] border border-slate-700/30">
-                        <span id="canvasPlaceholder" class="text-sm text-slate-400 flex items-center gap-2">
-                            <i data-lucide="image" class="w-5 h-5"></i> কোন ছবি সিলেট করা হয়নি
-                        </span>
-                        
-                        <div id="viewport" class="relative max-w-full max-h-[500px] overflow-hidden flex items-center justify-center">
-                            <canvas id="mainCanvas" class="max-w-full max-h-[500px] object-contain hidden shadow-2xl"></canvas>
-                            
-                            <!-- Interactive Crop Box Overlay -->
-                            <div id="cropOverlay">
-                                <div class="crop-handle handle-nw" data-handle="nw"></div>
-                                <div class="crop-handle handle-ne" data-handle="ne"></div>
-                                <div class="crop-handle handle-sw" data-handle="sw"></div>
-                                <div class="crop-handle handle-se" data-handle="se"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Live File Stats Bar -->
-                    <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-slate-800 gap-2">
-                        <span id="statOriginalSize" class="flex items-center gap-1"><i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> মূল সাইজ: -</span>
-                        <span id="statDimensions" class="flex items-center gap-1"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> ডাইমেনশন: -</span>
-                        <span id="statEstimated" class="flex items-center gap-1 font-semibold text-cyan-600 dark:text-cyan-400"><i data-lucide="file-check" class="w-3.5 h-3.5"></i> অনুমানিক: -</span>
-                    </div>
-                </div>
-
-                <!-- Crop Action Toolbar (Visible when crop tab active) -->
-                <div id="cropControlsPanel" class="hidden glass-panel rounded-2xl p-3 flex-wrap items-center justify-between gap-2 shadow-md">
-                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
-                        <button onclick="setCropAspect(0)" class="px-2.5 py-1 text-xs rounded-lg glass-panel hover:bg-cyan-500/20 active font-medium">Freeform</button>
-                        <button onclick="setCropAspect(1)" class="px-2.5 py-1 text-xs rounded-lg glass-panel hover:bg-cyan-500/20 font-medium">1:1</button>
-                        <button onclick="setCropAspect(4/3)" class="px-2.5 py-1 text-xs rounded-lg glass-panel hover:bg-cyan-500/20 font-medium">4:3</button>
-                        <button onclick="setCropAspect(16/9)" class="px-2.5 py-1 text-xs rounded-lg glass-panel hover:bg-cyan-500/20 font-medium">16:9</button>
-                        <button onclick="setCropAspect(9/16)" class="px-2.5 py-1 text-xs rounded-lg glass-panel hover:bg-cyan-500/20 font-medium">9:16</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="applyCrop()" class="px-3 py-1.5 text-xs bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-bold flex items-center gap-1 shadow"><i data-lucide="check" class="w-3.5 h-3.5"></i> ক্রপ করুন</button>
-                        <button onclick="cancelCrop()" class="px-3 py-1.5 text-xs bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold flex items-center gap-1"><i data-lucide="x" class="w-3.5 h-3.5"></i> বাতিল</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- RIGHT COLUMN: Tool Control Panel -->
-            <div class="lg:col-span-6 space-y-4">
-                
-                <!-- Scrollable Mobile Tabs -->
-                <div class="glass-panel rounded-2xl p-1.5 flex gap-1 overflow-x-auto no-scrollbar shadow-md">
-                    <button onclick="switchTab('tab-resize', this)" class="tab-btn active flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition text-cyan-600 dark:text-cyan-400 bg-white dark:bg-slate-800 shadow-sm">
-                        <i data-lucide="scaling" class="w-4 h-4"></i> রিসাইজ
-                    </button>
-                    <button onclick="switchTab('tab-crop', this)" class="tab-btn flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-cyan-600">
-                        <i data-lucide="crop" class="w-4 h-4"></i> ক্রপ
-                    </button>
-                    <button onclick="switchTab('tab-filters', this)" class="tab-btn flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-cyan-600">
-                        <i data-lucide="sliders" class="w-4 h-4"></i> কালার
-                    </button>
-                    <button onclick="switchTab('tab-effects', this)" class="tab-btn flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-cyan-600">
-                        <i data-lucide="wand-2" class="w-4 h-4"></i> ইফেক্ট
-                    </button>
-                    <button onclick="switchTab('tab-export', this)" class="tab-btn flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-cyan-600">
-                        <i data-lucide="download" class="w-4 h-4"></i> এক্সপোর্ট
-                    </button>
-                </div>
-
-                <!-- Main Settings Container -->
-                <div class="glass-panel rounded-3xl p-5 shadow-xl space-y-5">
-                    
-                    <!-- TAB 1: RESIZE MODES -->
-                    <div id="tab-resize" class="tab-content space-y-4">
-                        
-                        <!-- Mode Selector -->
-                        <div class="space-y-2">
-                            <label class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">রিসাইজ মোড (Resize Type)</label>
-                            <div class="grid grid-cols-3 gap-2">
-                                <button onclick="setResizeMode('scale')" id="modeScaleBtn" class="py-2 px-2 text-xs font-semibold rounded-xl border border-cyan-500 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">পার্সেন্টেজ (%)</button>
-                                <button onclick="setResizeMode('dimensions')" id="modeDimBtn" class="py-2 px-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5">ডাইমেনশন (px)</button>
-                                <button onclick="setResizeMode('filesize')" id="modeSizeBtn" class="py-2 px-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5">টার্গেট KB</button>
-                            </div>
-                        </div>
-
-                        <!-- Percentage Scale Controls -->
-                        <div id="sectionScale" class="space-y-3">
-                            <label class="text-xs font-medium text-slate-600 dark:text-slate-400 flex justify-between">
-                                <span>স্কেল পার্সেন্টেজ:</span>
-                                <span id="scaleVal" class="font-bold text-cyan-600 dark:text-cyan-400">100%</span>
-                            </label>
-                            <input type="range" id="scaleInput" min="10" max="200" value="100">
-                            <div class="flex gap-2">
-                                <button onclick="setScale(25)" class="flex-1 py-1 text-xs rounded-lg glass-panel hover:border-cyan-500">25%</button>
-                                <button onclick="setScale(50)" class="flex-1 py-1 text-xs rounded-lg glass-panel hover:border-cyan-500">50%</button>
-                                <button onclick="setScale(75)" class="flex-1 py-1 text-xs rounded-lg glass-panel hover:border-cyan-500">75%</button>
-                                <button onclick="setScale(100)" class="flex-1 py-1 text-xs rounded-lg glass-panel hover:border-cyan-500">100%</button>
-                            </div>
-                        </div>
-
-                        <!-- Custom Dimension Controls -->
-                        <div id="sectionDimensions" class="space-y-3 hidden">
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="text-xs font-medium text-slate-600 dark:text-slate-400">প্রস্থ (Width px)</label>
-                                    <input type="number" id="widthInput" placeholder="Width" class="w-full mt-1 px-3 py-2 rounded-xl glass-panel border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-cyan-500 text-sm">
-                                </div>
-                                <div>
-                                    <label class="text-xs font-medium text-slate-600 dark:text-slate-400">উচ্চতা (Height px)</label>
-                                    <input type="number" id="heightInput" placeholder="Height" class="w-full mt-1 px-3 py-2 rounded-xl glass-panel border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-cyan-500 text-sm">
-                                </div>
-                            </div>
-                            <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
-                                <input type="checkbox" id="aspectLock" checked class="rounded text-cyan-600 focus:ring-cyan-500">
-                                <span>অ্যাসপেক্ট রেশিও লক রাখুন (Aspect Ratio Lock)</span>
-                            </label>
-                        </div>
-
-                        <!-- Target KB Control -->
-                        <div id="sectionFileSize" class="space-y-2 hidden">
-                            <label class="text-xs font-medium text-slate-600 dark:text-slate-400">সর্বোচ্চ ফাইল সাইজ লিমিট (Max Target KB)</label>
-                            <div class="flex items-center gap-2">
-                                <input type="number" id="targetKbInput" placeholder="যেমন: 100" class="w-full px-3 py-2 rounded-xl glass-panel border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-cyan-500 text-sm">
-                                <span class="text-xs font-bold text-slate-500">KB</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400">এক্সপোর্টের সময় স্বয়ংক্রিয়ভাবে মানসম্মত কোয়ালিটি অ্যাডজাস্ট হবে।</p>
-                        </div>
-
-                        <!-- Quick Social Presets -->
-                        <div class="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
-                            <label class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">রেডি প্রিসেট (Quick Presets)</label>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                <button onclick="applyPreset(300, 300)" class="p-2 text-left rounded-xl glass-panel hover:border-cyan-500 transition">
-                                    <p class="text-xs font-semibold">Passport (1:1)</p>
-                                    <p class="text-[10px] text-slate-400">300 x 300 px</p>
-                                </button>
-                                <button onclick="applyPreset(1200, 630)" class="p-2 text-left rounded-xl glass-panel hover:border-cyan-500 transition">
-                                    <p class="text-xs font-semibold">FB Post</p>
-                                    <p class="text-[10px] text-slate-400">1200 x 630 px</p>
-                                </button>
-                                <button onclick="applyPreset(1080, 1920)" class="p-2 text-left rounded-xl glass-panel hover:border-cyan-500 transition">
-                                    <p class="text-xs font-semibold">Story / Reel</p>
-                                    <p class="text-[10px] text-slate-400">1080 x 1920 px</p>
-                                </button>
-                                <button onclick="applyPreset(1280, 720)" class="p-2 text-left rounded-xl glass-panel hover:border-cyan-500 transition">
-                                    <p class="text-xs font-semibold">YT Thumbnail</p>
-                                    <p class="text-[10px] text-slate-400">1280 x 720 px</p>
-                                </button>
-                                <button onclick="applyPreset(1080, 1080)" class="p-2 text-left rounded-xl glass-panel hover:border-cyan-500 transition">
-                                    <p class="text-xs font-semibold">Insta Square</p>
-                                    <p class="text-[10px] text-slate-400">1080 x 1080 px</p>
-                                </button>
-                                <button onclick="applyPreset(1500, 500)" class="p-2 text-left rounded-xl glass-panel hover:border-cyan-500 transition">
-                                    <p class="text-xs font-semibold">Twitter Header</p>
-                                    <p class="text-[10px] text-slate-400">1500 x 500 px</p>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Rotation & Flip -->
-                        <div class="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
-                            <label class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">রোটেশন ও ফ্লিপ</label>
-                            <div class="grid grid-cols-4 gap-2">
-                                <button onclick="rotate(90)" class="py-2 rounded-xl glass-panel hover:border-cyan-500 flex flex-col items-center gap-1 text-[11px]"><i data-lucide="rotate-cw" class="w-4 h-4"></i> +90°</button>
-                                <button onclick="rotate(-90)" class="py-2 rounded-xl glass-panel hover:border-cyan-500 flex flex-col items-center gap-1 text-[11px]"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> -90°</button>
-                                <button onclick="flip('h')" class="py-2 rounded-xl glass-panel hover:border-cyan-500 flex flex-col items-center gap-1 text-[11px]"><i data-lucide="flip-horizontal" class="w-4 h-4"></i> Flip H</button>
-                                <button onclick="flip('v')" class="py-2 rounded-xl glass-panel hover:border-cyan-500 flex flex-col items-center gap-1 text-[11px]"><i data-lucide="flip-vertical" class="w-4 h-4"></i> Flip V</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- TAB 2: CROP INSTRUCTIONS -->
-                    <div id="tab-crop" class="tab-content hidden space-y-4">
-                        <div class="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 space-y-2 text-xs leading-relaxed">
-                            <p class="font-bold flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4"></i> ক্রপ টুল ব্যবহারের নিয়ম:</p>
-                            <ol class="list-decimal list-inside space-y-1">
-                                <li>বাম পাশের ক্যানভাসে মাউস ড্রাগ করে ক্রপ বক্স সামঞ্জস্য করুন।</li>
-                                <li>উপরে থাকা অ্যাসপেক্ট রেশিও নির্বাচন করতে পারেন।</li>
-                                <li>'ক্রপ করুন' বোতামে চাপ দিলে ছবি নির্বাচন চূড়ান্ত হবে।</li>
-                            </ol>
-                        </div>
-                        <button onclick="startCropMode()" class="w-full py-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-bold text-sm shadow flex items-center justify-center gap-2">
-                            <i data-lucide="crop" class="w-4 h-4"></i> ক্রপ মোড অন করুন
-                        </button>
-                    </div>
-
-                    <!-- TAB 3: COLOR ADJUSTMENTS -->
-                    <div id="tab-filters" class="tab-content hidden space-y-4">
-                        <div class="space-y-3">
-                            <div>
-                                <label class="text-xs font-medium text-slate-600 dark:text-slate-400 flex justify-between">
-                                    <span>উজ্জ্বলতা (Brightness):</span><span id="brightnessVal">100%</span>
-                                </label>
-                                <input type="range" id="brightness" min="0" max="200" value="100">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-600 dark:text-slate-400 flex justify-between">
-                                    <span>কন্ট্রাস্ট (Contrast):</span><span id="contrastVal">100%</span>
-                                </label>
-                                <input type="range" id="contrast" min="0" max="200" value="100">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-600 dark:text-slate-400 flex justify-between">
-                                    <span>স্যাচুরেশন (Saturation):</span><span id="saturationVal">100%</span>
-                                </label>
-                                <input type="range" id="saturation" min="0" max="200" value="100">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-600 dark:text-slate-400 flex justify-between">
-                                    <span>হিউ রোটেশন (Hue Rotate):</span><span id="hueVal">0°</span>
-                                </label>
-                                <input type="range" id="hue" min="0" max="360" value="0">
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-600 dark:text-slate-400 flex justify-between">
-                                    <span>ব্লার (Blur):</span><span id="blurVal">0px</span>
-                                </label>
-                                <input type="range" id="blur" min="0" max="10" value="0">
-                            </div>
-                        </div>
-
-                        <div class="flex gap-2 border-t border-slate-200 dark:border-slate-800 pt-3">
-                            <button onclick="applyPresetFilter('grayscale')" class="flex-1 py-1.5 text-xs rounded-xl glass-panel hover:border-cyan-500">Grayscale</button>
-                            <button onclick="applyPresetFilter('sepia')" class="flex-1 py-1.5 text-xs rounded-xl glass-panel hover:border-cyan-500">Sepia</button>
-                            <button onclick="resetFilters()" class="flex-1 py-1.5 text-xs rounded-xl border border-rose-500/50 text-rose-500 hover:bg-rose-500/10">Reset</button>
-                        </div>
-                    </div>
-
-                    <!-- TAB 4: EFFECTS, BORDER & WATERMARK -->
-                    <div id="tab-effects" class="tab-content hidden space-y-4">
-                        
-                        <!-- Border Generator -->
-                        <div class="space-y-2">
-                            <label class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">বর্ডার / ফ্রেম (Border)</label>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="text-xs text-slate-500">মোটা (Thickness px)</label>
-                                    <input type="number" id="borderWidth" value="0" min="0" max="100" class="w-full mt-1 px-3 py-1.5 rounded-xl glass-panel border border-slate-300 dark:border-slate-700 text-xs">
-                                </div>
-                                <div>
-                                    <label class="text-xs text-slate-500">বর্ডার কালার</label>
-                                    <input type="color" id="borderColor" value="#ffffff" class="w-full h-8 mt-1 rounded-xl glass-panel border border-slate-300 dark:border-slate-700 cursor-pointer">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Watermark Overlay -->
-                        <div class="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
-                            <label class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">ওয়াটারমার্ক (Watermark Text)</label>
-                            <input type="text" id="watermarkText" placeholder="যেমন: © satu.pro.bd" class="w-full px-3 py-2 rounded-xl glass-panel border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:border-cyan-500">
-                            <div class="grid grid-cols-3 gap-2">
-                                <div>
-                                    <label class="text-[10px] text-slate-500">সাইজ (px)</label>
-                                    <input type="number" id="wmSize" value="24" class="w-full mt-0.5 px-2 py-1 rounded-lg glass-panel text-xs">
-                                </div>
-                                <div>
-                                    <label class="text-[10px] text-slate-500">কালার</label>
-                                    <input type="color" id="wmColor" value="#ffffff" class="w-full h-7 mt-0.5 rounded-lg glass-panel cursor-pointer">
-                                </div>
-                                <div>
-                                    <label class="text-[10px] text-slate-500">পজিশন</label>
-                                    <select id="wmPos" class="w-full mt-0.5 px-1 py-1 rounded-lg glass-panel text-xs">
-                                        <option value="bottom-right">Bottom R</option>
-                                        <option value="bottom-left">Bottom L</option>
-                                        <option value="center">Center</option>
-                                        <option value="top-right">Top R</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Background Color Fill -->
-                        <div class="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-3">
-                            <label class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">ব্যাকগ্রাউন্ড কালার (PNG/JPEG Fill)</label>
-                            <div class="flex items-center gap-2">
-                                <input type="color" id="bgColor" value="#ffffff" class="w-10 h-8 rounded-xl glass-panel border border-slate-300 dark:border-slate-700 cursor-pointer">
-                                <span class="text-xs text-slate-500">স্বচ্ছ বা PNG ছবির ব্যাকগ্রাউন্ড ফিল করুন</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- TAB 5: EXPORT SETTINGS -->
-                    <div id="tab-export" class="tab-content hidden space-y-4">
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-xs font-medium text-slate-600 dark:text-slate-400">ফরম্যাট (Format)</label>
-                                <select id="exportFormat" class="w-full mt-1 px-3 py-2 rounded-xl glass-panel border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:border-cyan-500">
-                                    <option value="image/webp">WebP (Best & Light)</option>
-                                    <option value="image/jpeg">JPEG (Standard)</option>
-                                    <option value="image/png">PNG (Lossless)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-xs font-medium text-slate-600 dark:text-slate-400">কোয়ালিটি (<span id="qualityVal">90%</span>)</label>
-                                <input type="range" id="exportQuality" min="1" max="100" value="90" class="mt-3">
-                            </div>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-                            <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">ডাউনলোড সামারি</p>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 flex justify-between">
-                                <span>আউটপুট ডাইমেনশন:</span>
-                                <span id="exportDimText" class="font-mono text-cyan-600 dark:text-cyan-400">0 x 0 px</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Download Button -->
-                    <button id="downloadBtn" disabled class="w-full py-4 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-bold text-base shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-                        <i data-lucide="download" class="w-5 h-5"></i> প্রসেস ও ডাউনলোড করুন
-                    </button>
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <footer class="text-center py-6 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-8">
-        &copy; 2026 <b>satu.pro.bd</b> | Designed for Fast Mobile & Desktop Image Processing.
-    </footer>
-
-    <!-- Main JS Application Engine -->
-    <script>
-        // DOM Helper
-        const $ = id => document.getElementById(id);
-
-        // State Store
-        const state = {
-            rawImage: new Image(),
-            isLoaded: false,
-            fileSizeKB: 0,
-            fileName: 'processed-image',
-            resizeMode: 'scale', // scale | dimensions | filesize
-            scale: 100,
-            targetWidth: 0,
-            targetHeight: 0,
-            aspectRatio: 1,
-            rotation: 0,
-            flipH: 1,
-            flipV: 1,
-            crop: { active: false, x: 0, y: 0, w: 0, h: 0, aspect: 0 },
-            filters: { brightness: 100, contrast: 100, saturation: 100, hue: 0, blur: 0 }
-        };
-
-        // Initialize Lucide Icons
-        lucide.createIcons();
-
-        // Theme Toggle Logic
-        const themeToggleBtn = $('themeToggleBtn');
-        themeToggleBtn.onclick = () => {
-            document.documentElement.classList.toggle('dark');
-        };
-
-        // Tab Switcher
-        window.switchTab = (tabId, btn) => {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(el => {
-                el.classList.remove('active', 'text-cyan-600', 'dark:text-cyan-400', 'bg-white', 'dark:bg-slate-800', 'shadow-sm');
-                el.classList.add('text-slate-600', 'dark:text-slate-400');
-            });
-            $(tabId).classList.remove('hidden');
-            btn.classList.add('active', 'text-cyan-600', 'dark:text-cyan-400', 'bg-white', 'dark:bg-slate-800', 'shadow-sm');
-            
-            if(tabId === 'tab-crop') startCropMode();
-            else cancelCrop();
-        };
-
-        // Handle Image Load
-        const loadImageFile = (file) => {
-            if (!file || !file.type.startsWith('image/')) return;
-            state.fileSizeKB = (file.size / 1024).toFixed(1);
-            state.fileName = file.name.substring(0, file.name.lastIndexOf('.')) || 'image';
-            
-            const reader = new FileReader();
-            reader.onload = e => {
-                state.rawImage.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        };
-
-        state.rawImage.onload = () => {
-            state.isLoaded = true;
-            state.aspectRatio = state.rawImage.width / state.rawImage.height;
-            state.targetWidth = state.rawImage.width;
-            state.targetHeight = state.rawImage.height;
-
-            $('widthInput').value = state.rawImage.width;
-            $('heightInput').value = state.rawImage.height;
-            $('statOriginalSize').innerHTML = `<i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> মূল: ${state.fileSizeKB} KB`;
-            $('statDimensions').innerHTML = `<i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> ${state.rawImage.width} x ${state.rawImage.height}px`;
-            
-            $('canvasPlaceholder').classList.add('hidden');
-            $('mainCanvas').classList.remove('hidden');
-            $('downloadBtn').disabled = false;
-
-            renderCanvas();
-            lucide.createIcons();
-        };
-
-        // File Drag & Drop + Clipboard Upload
-        const dropZone = $('dropZone');
-        dropZone.onclick = () => $('fileInput').click();
-        $('fileInput').onchange = e => loadImageFile(e.target.files[0]);
-
-        dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add('border-cyan-500', 'bg-cyan-500/20'); };
-        dropZone.ondragleave = () => dropZone.classList.remove('border-cyan-500', 'bg-cyan-500/20');
-        dropZone.ondrop = e => {
-            e.preventDefault();
-            dropZone.classList.remove('border-cyan-500', 'bg-cyan-500/20');
-            loadImageFile(e.dataTransfer.files[0]);
-        };
-
-        document.addEventListener('paste', e => {
-            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
-            for (let item of items) {
-                if (item.kind === 'file' && item.type.startsWith('image/')) {
-                    loadImageFile(item.getAsFile());
-                    break;
-                }
-            }
-        });
-
-        // Resize Mode Switcher
-        window.setResizeMode = (mode) => {
-            state.resizeMode = mode;
-            $('sectionScale').classList.toggle('hidden', mode !== 'scale');
-            $('sectionDimensions').classList.toggle('hidden', mode !== 'dimensions');
-            $('sectionFileSize').classList.toggle('hidden', mode !== 'filesize');
-
-            ['modeScaleBtn', 'modeDimBtn', 'modeSizeBtn'].forEach(id => {
-                $(id).className = "py-2 px-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5";
-            });
-
-            if (mode === 'scale') $('modeScaleBtn').className = "py-2 px-2 text-xs font-semibold rounded-xl border border-cyan-500 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400";
-            if (mode === 'dimensions') $('modeDimBtn').className = "py-2 px-2 text-xs font-semibold rounded-xl border border-cyan-500 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400";
-            if (mode === 'filesize') $('modeSizeBtn').className = "py-2 px-2 text-xs font-semibold rounded-xl border border-cyan-500 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400";
-
-            renderCanvas();
-        };
-
-        // Dimension & Scale Inputs Handler
-        $('scaleInput').oninput = e => {
-            state.scale = parseInt(e.target.value);
-            $('scaleVal').innerText = `${state.scale}%`;
-            renderCanvas();
-        };
-
-        window.setScale = (val) => {
-            $('scaleInput').value = val;
-            state.scale = val;
-            $('scaleVal').innerText = `${val}%`;
-            setResizeMode('scale');
-        };
-
-        $('widthInput').oninput = e => {
-            state.targetWidth = parseInt(e.target.value) || 0;
-            if ($('aspectLock').checked && state.aspectRatio) {
-                state.targetHeight = Math.round(state.targetWidth / state.aspectRatio);
-                $('heightInput').value = state.targetHeight;
-            }
-            renderCanvas();
-        };
-
-        $('heightInput').oninput = e => {
-            state.targetHeight = parseInt(e.target.value) || 0;
-            if ($('aspectLock').checked && state.aspectRatio) {
-                state.targetWidth = Math.round(state.targetHeight * state.aspectRatio);
-                $('widthInput').value = state.targetWidth;
-            }
-            renderCanvas();
-        };
-
-        window.applyPreset = (w, h) => {
-            if (!state.isLoaded) return;
-            setResizeMode('dimensions');
-            $('widthInput').value = w;
-            $('heightInput').value = h;
-            state.targetWidth = w;
-            state.targetHeight = h;
-            renderCanvas();
-        };
-
-        // Rotation & Flip
-        window.rotate = (deg) => {
-            state.rotation = (state.rotation + deg) % 360;
-            renderCanvas();
-        };
-
-        window.flip = (dir) => {
-            if (dir === 'h') state.flipH *= -1;
-            if (dir === 'v') state.flipV *= -1;
-            renderCanvas();
-        };
-
-        // Filters Event Listeners
-        const filterIds = ['brightness', 'contrast', 'saturation', 'hue', 'blur'];
-        filterIds.forEach(id => {
-            $(id).oninput = e => {
-                state.filters[id] = parseInt(e.target.value);
-                const suffix = id === 'hue' ? '°' : id === 'blur' ? 'px' : '%';
-                $(`${id}Val`).innerText = `${e.target.value}${suffix}`;
-                renderCanvas();
-            };
-        });
-
-        window.applyPresetFilter = (type) => {
-            if (type === 'grayscale') {
-                state.filters.saturation = 0;
-                $('saturation').value = 0;
-                $('saturationVal').innerText = '0%';
-            } else if (type === 'sepia') {
-                state.filters.hue = 35;
-                state.filters.saturation = 140;
-                $('hue').value = 35; $('hueVal').innerText = '35°';
-                $('saturation').value = 140; $('saturationVal').innerText = '140%';
-            }
-            renderCanvas();
-        };
-
-        window.resetFilters = () => {
-            state.filters = { brightness: 100, contrast: 100, saturation: 100, hue: 0, blur: 0 };
-            filterIds.forEach(id => {
-                const defVal = id === 'hue' || id === 'blur' ? 0 : 100;
-                $(id).value = defVal;
-                const suffix = id === 'hue' ? '°' : id === 'blur' ? 'px' : '%';
-                $(`${id}Val`).innerText = `${defVal}${suffix}`;
-            });
-            renderCanvas();
-        };
-
-        // Dynamic Canvas Rendering Core
-        function getComputedDimensions() {
-            let w = state.rawImage.width;
-            let h = state.rawImage.height;
-
-            if (state.resizeMode === 'scale') {
-                w = Math.round(w * (state.scale / 100));
-                h = Math.round(h * (state.scale / 100));
-            } else if (state.resizeMode === 'dimensions') {
-                w = state.targetWidth || w;
-                h = state.targetHeight || h;
-            }
-            return { w, h };
-        }
-
-        function renderCanvas() {
-            if (!state.isLoaded) return;
-
-            const canvas = $('mainCanvas');
-            const ctx = canvas.getContext('2d');
-            const dim = getComputedDimensions();
-
-            // Swap dimensions if 90/270 deg rotated
-            const isVertical = Math.abs(state.rotation) === 90 || Math.abs(state.rotation) === 270;
-            const finalW = isVertical ? dim.h : dim.w;
-            const finalH = isVertical ? dim.w : dim.h;
-
-            const borderWidth = parseInt($('borderWidth').value) || 0;
-            canvas.width = finalW + (borderWidth * 2);
-            canvas.height = finalH + (borderWidth * 2);
-
-            ctx.save();
-            
-            // Draw Background Color Fill
-            ctx.fillStyle = $('bgColor').value;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Draw Border
-            if (borderWidth > 0) {
-                ctx.fillStyle = $('borderColor').value;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-            }
-
-            // Move Context to Image Core area
-            ctx.translate(canvas.width / 2, canvas.height / 2);
-            ctx.rotate((state.rotation * Math.PI) / 180);
-            ctx.scale(state.flipH, state.flipV);
-
-            // Apply Color Filters
-            const f = state.filters;
-            ctx.filter = `brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturation}%) hue-rotate(${f.hue}deg) blur(${f.blur}px)`;
-
-            // Draw Image (Cropped or Full)
-            const sx = state.crop.active ? state.crop.x : 0;
-            const sy = state.crop.active ? state.crop.y : 0;
-            const sw = state.crop.active ? state.crop.w : state.rawImage.width;
-            const sh = state.crop.active ? state.crop.h : state.rawImage.height;
-
-            ctx.drawImage(state.rawImage, sx, sy, sw, sh, -dim.w / 2, -dim.h / 2, dim.w, dim.h);
-            ctx.restore();
-
-            // Render Text Watermark Overlay
-            const wmText = $('watermarkText').value.trim();
-            if (wmText) {
-                ctx.save();
-                const wmSize = parseInt($('wmSize').value) || 24;
-                ctx.font = `bold ${wmSize}px SolaimanLipi, sans-serif`;
-                ctx.fillStyle = $('wmColor').value;
-                ctx.shadowColor = 'rgba(0,0,0,0.6)';
-                ctx.shadowBlur = 4;
-                
-                const pos = $('wmPos').value;
-                let tx = 20, ty = wmSize + 20;
-                if (pos === 'bottom-right') {
-                    tx = canvas.width - ctx.measureText(wmText).width - 20;
-                    ty = canvas.height - 20;
-                } else if (pos === 'bottom-left') {
-                    tx = 20;
-                    ty = canvas.height - 20;
-                } else if (pos === 'center') {
-                    tx = (canvas.width - ctx.measureText(wmText).width) / 2;
-                    ty = canvas.height / 2;
-                } else if (pos === 'top-right') {
-                    tx = canvas.width - ctx.measureText(wmText).width - 20;
-                    ty = wmSize + 20;
-                }
-                ctx.fillText(wmText, tx, ty);
-                ctx.restore();
-            }
-
-            // Update UI Stats Text
-            $('exportDimText').innerText = `${canvas.width} x ${canvas.height} px`;
-            estimateOutputFileSize(canvas);
-        }
-
-        // Live Size Estimator
-        function estimateOutputFileSize(canvas) {
-            const format = $('exportFormat').value;
-            const quality = parseInt($('exportQuality').value) / 100;
-            const dataUrl = canvas.toDataURL(format, quality);
-            const approxKB = ((dataUrl.length * (3 / 4)) / 1024).toFixed(1);
-            $('statEstimated').innerHTML = `<i data-lucide="file-check" class="w-3.5 h-3.5"></i> অনুমানিক: ${approxKB} KB`;
-        }
-
-        // Additional Realtime Input Triggers
-        ['borderWidth', 'borderColor', 'watermarkText', 'wmSize', 'wmColor', 'wmPos', 'bgColor', 'exportFormat', 'exportQuality'].forEach(id => {
-            $(id).oninput = () => {
-                if (id === 'exportQuality') $('qualityVal').innerText = `${$(id).value}%`;
-                renderCanvas();
-            };
-        });
-
-        // Interactive Crop Box Functionality
-        function startCropMode() {
-            if (!state.isLoaded) return;
-            $('cropControlsPanel').classList.remove('hidden');
-            $('cropControlsPanel').classList.add('flex');
-            const overlay = $('cropOverlay');
-            overlay.style.display = 'block';
-            overlay.style.top = '10%'; overlay.style.left = '10%';
-            overlay.style.width = '80%'; overlay.style.height = '80%';
-        }
-
-        window.setCropAspect = (ratio) => {
-            state.crop.aspect = ratio;
-            const overlay = $('cropOverlay');
-            if (ratio > 0) {
-                const currentW = overlay.offsetWidth;
-                overlay.style.height = `${currentW / ratio}px`;
-            }
-        };
-
-        window.cancelCrop = () => {
-            $('cropControlsPanel').classList.add('hidden');
-            $('cropControlsPanel').classList.remove('flex');
-            $('cropOverlay').style.display = 'none';
-        };
-
-        window.applyCrop = () => {
-            const overlay = $('cropOverlay');
-            const canvas = $('mainCanvas');
-            const rect = canvas.getBoundingClientRect();
-            
-            const scaleX = state.rawImage.width / rect.width;
-            const scaleY = state.rawImage.height / rect.height;
-
-            const cropX = (overlay.offsetLeft - canvas.offsetLeft) * scaleX;
-            const cropY = (overlay.offsetTop - canvas.offsetTop) * scaleY;
-            const cropW = overlay.offsetWidth * scaleX;
-            const cropH = overlay.offsetHeight * scaleY;
-
-            state.crop = { active: true, x: cropX, y: cropY, w: cropW, h: cropH };
-            cancelCrop();
-            renderCanvas();
-        };
-
-        // Process & Download Binary Target Optimizer
-        $('downloadBtn').onclick = () => {
-            const canvas = $('mainCanvas');
-            const format = $('exportFormat').value;
-            let quality = parseInt($('exportQuality').value) / 100;
-            const targetKB = parseFloat($('targetKbInput').value);
-
-            let finalDataUrl = canvas.toDataURL(format, quality);
-
-            // Target File Size Binary Search Optimization
-            if (state.resizeMode === 'filesize' && targetKB && (format === 'image/jpeg' || format === 'image/webp')) {
-                let minQ = 0.05, maxQ = 1.0;
-                for (let i = 0; i < 7; i++) {
-                    let midQ = (minQ + maxQ) / 2;
-                    let testUrl = canvas.toDataURL(format, midQ);
-                    let sizeKb = (testUrl.length * (3 / 4)) / 1024;
-                    if (sizeKb > targetKB) maxQ = midQ;
-                    else { minQ = midQ; finalDataUrl = testUrl; }
-                }
-            }
-
-            // Trigger Direct Browser Download
-            const ext = format.split('/')[1];
-            const link = document.createElement('a');
-            link.download = `${state.fileName}-satu.pro.${ext}`;
-            link.href = finalDataUrl;
-            link.click();
-        };
-    </script>
+        <div id="mKb" class="hide"><label class="f">সর্বোচ্চ সাইজ (KB)<input type="number" id="kb" min="5" placeholder="যেমন 100"></label>
+          <p class="note">সেভ করার সময় কোয়ালিটি কমানো হবে, দরকার হলে ছবির মাপও ছোট হবে। PNG হলে WebP ব্যবহার হবে।</p></div>
+      </div>
+      <div class="sec"><h3>রেডি সাইজ</h3><div class="g3" id="presets"></div></div>
+      <div class="sec"><h3>ঘোরান ও উল্টান</h3><div class="g4">
+        <button class="btn" data-r="90">ডানে ৯০°</button><button class="btn" data-r="-90">বামে ৯০°</button><button class="btn" data-r="fh">আড়াআড়ি</button><button class="btn" data-r="fv">উল্লম্ব</button></div></div>
+    </div>
+
+    <div class="card hide" data-p="crop">
+      <h3>ক্রপ</h3>
+      <div class="row" id="asp"><button class="btn on" data-a="0">ফ্রি</button><button class="btn" data-a="1">1:1</button><button class="btn" data-a="1.3333">4:3</button><button class="btn" data-a="1.7778">16:9</button><button class="btn" data-a="0.5625">9:16</button></div>
+      <p class="note">বাঁ পাশের ছবিতে বক্স টেনে সরান, কোণ ধরে মাপ বদলান।</p>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="doCrop">ক্রপ করুন</button></div>
+    </div>
+
+    <div class="card hide" data-p="adj">
+      <div id="adjs"></div>
+      <div class="row"><button class="btn" id="bw">সাদা-কালো</button><button class="btn" id="sep">সেপিয়া</button><button class="btn dng" id="adjReset">ফিল্টার রিসেট</button></div>
+    </div>
+
+    <div class="card hide" data-p="ovl">
+      <div class="sec"><h3>বর্ডার</h3><div class="g2"><label class="f">মোটা (px)<input type="number" id="bdW" value="0" min="0" max="200"></label><label class="f">রং<input type="color" id="bdC" value="#ffffff"></label></div></div>
+      <div class="sec"><h3>লেখার ওয়াটারমার্ক</h3>
+        <input type="text" id="wt" placeholder="যেমন: © আপনার নাম">
+        <div class="g3"><label class="f">সাইজ %<input type="number" id="ws" value="5" min="1" max="50"></label><label class="f">রং<input type="color" id="wc" value="#ffffff"></label>
+          <label class="f">স্বচ্ছতা<input type="number" id="wo" value="80" min="5" max="100"></label></div>
+        <label class="f">অবস্থান<select id="wp"><option value="br">নিচে ডানে</option><option value="bl">নিচে বামে</option><option value="c">মাঝখানে</option><option value="tr">উপরে ডানে</option><option value="tl">উপরে বামে</option><option value="tile">ছড়িয়ে (টাইল)</option></select></label></div>
+      <div class="sec"><h3>ব্যাকগ্রাউন্ড</h3><label class="f"><input type="checkbox" id="bgOn"> স্বচ্ছ অংশে রং ভরুন</label><input type="color" id="bgC" value="#ffffff"></div>
+    </div>
+
+    <div class="card hide" data-p="out">
+      <div class="g2"><label class="f">ফরম্যাট<select id="fmt"><option value="image/webp">WebP (হালকা)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (স্বচ্ছতা থাকে)</option></select></label>
+      <label class="f">কোয়ালিটি <span class="v" id="qV">90%</span><input type="range" id="q" min="5" max="100" value="90"></label></div>
+      <p class="note">ছবির লোকেশন ও ক্যামেরার তথ্য (EXIF) সেভ করা ফাইলে থাকে না।</p>
+    </div>
+
+    <button class="btn pri" id="save" disabled style="width:100%;margin-top:12px;padding:12px;font-size:16px">প্রসেস করে সেভ করুন</button>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const S={orig:null,base:null,hist:[],fut:[],mode:'scale',fit:'fill',name:'image',kb:0,ratio:1,compare:false,tab:'size',asp:0,R:null,F:{bri:100,con:100,sat:100,hue:0,blr:0}};
+const cv=$('#cv'),ov=$('#ov');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* theme */
+(()=>{try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}})();
+$('#theme').onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',d.dataset.theme)}catch(e){}};
+
+/* presets & adjust sliders */
+const PRE=[['পাসপোর্ট',300,300],['জব ফটো',300,370],['স্বাক্ষর',300,80],['ফেসবুক পোস্ট',1200,630],['স্টোরি/রিল',1080,1920],['ইউটিউব থাম্বনেইল',1280,720]];
+$('#presets').innerHTML=PRE.map(p=>`<button class="btn pre" data-w="${p[1]}" data-h="${p[2]}">${p[0]}<small>${p[1]}×${p[2]}</small></button>`).join('');
+const ADJ=[['bri','উজ্জ্বলতা',0,200,'%'],['con','কনট্রাস্ট',0,200,'%'],['sat','স্যাচুরেশন',0,200,'%'],['hue','হিউ',0,360,'°'],['blr','ব্লার',0,10,'px']];
+$('#adjs').innerHTML=ADJ.map(a=>`<label class="f">${a[1]}<span class="v" id="${a[0]}V">${S.F[a[0]]}${a[4]}</span><input type="range" id="${a[0]}" min="${a[2]}" max="${a[3]}" value="${S.F[a[0]]}"></label>`).join('');
+ADJ.forEach(a=>$('#'+a[0]).oninput=e=>{S.F[a[0]]=+e.target.value;$('#'+a[0]+'V').textContent=e.target.value+a[4];draw()});
+function setF(o){Object.assign(S.F,o);ADJ.forEach(a=>{$('#'+a[0]).value=S.F[a[0]];$('#'+a[0]+'V').textContent=S.F[a[0]]+a[4]});draw()}
+$('#bw').onclick=()=>setF({sat:0});$('#sep').onclick=()=>setF({sat:60,hue:30,con:105});
+$('#adjReset').onclick=()=>setF({bri:100,con:100,sat:100,hue:0,blr:0});
+
+/* tabs */
+$$('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==S.tab));draw()});
+
+/* load */
+async function loadFile(f){
+  if(!f||!f.type.startsWith('image/'))return toast('এটি ছবির ফাইল নয়');
+  try{
+    let bmp;try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bmp=await createImageBitmap(f)}
+    const c=mk(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,0,0);
+    S.name=(f.name||'image').replace(/\.[^.]+$/,'')||'image';S.kb=f.size/1024;
+    S.orig=c;S.hist=[];S.fut=[];setBase(c);
+    $('#drop').classList.add('hide');['#sbox','#stats','#cmpRow'].forEach(s=>$(s).classList.remove('hide'));
+    $('#save').disabled=false;$('#sOrig').textContent=fmtKB(S.kb)+' · '+c.width+'×'+c.height;draw();hist();
+  }catch(e){toast('ছবিটি খোলা যায়নি')}
+}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const fmtKB=k=>k>=1024?(k/1024).toFixed(2)+' MB':k.toFixed(1)+' KB';
+function setBase(c){S.base=c;S.ratio=c.width/c.height;$('#w').value=c.width;$('#h').value=c.height}
+$('#drop').onclick=()=>$('#file').click();$('#file').onchange=e=>loadFile(e.target.files[0]);
+$('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('over')};$('#drop').ondragleave=()=>$('#drop').classList.remove('over');
+$('#drop').ondrop=e=>{e.preventDefault();$('#drop').classList.remove('over');loadFile(e.dataTransfer.files[0])};
+addEventListener('paste',e=>{for(const i of e.clipboardData.items)if(i.type.startsWith('image/')){loadFile(i.getAsFile());break}});
+
+/* history (destructive ops: crop, rotate, flip) */
+function commit(c){S.hist.push(S.base);if(S.hist.length>25)S.hist.shift();S.fut=[];setBase(c);hist();S.tab==='crop'?initCrop():draw()}
+function hist(){$('#undo').disabled=!S.hist.length;$('#redo').disabled=!S.fut.length;$('#reset').disabled=!S.base}
+$('#undo').onclick=()=>{if(!S.hist.length)return;S.fut.push(S.base);setBase(S.hist.pop());hist();S.tab==='crop'?initCrop():draw()};
+$('#redo').onclick=()=>{if(!S.fut.length)return;S.hist.push(S.base);setBase(S.fut.pop());hist();S.tab==='crop'?initCrop():draw()};
+$('#reset').onclick=()=>{if(!S.orig)return;S.hist=[];S.fut=[];setBase(S.orig);setF({bri:100,con:100,sat:100,hue:0,blr:0});$('#sc').value=100;$('#scV').textContent='100%';$('#bdW').value=0;$('#wt').value='';$('#bgOn').checked=false;hist();S.tab==='crop'?initCrop():draw();toast('মূল ছবিতে ফিরে গেছে')};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();e.shiftKey?$('#redo').click():$('#undo').click()}});
+
+/* rotate / flip */
+$$('[data-r]').forEach(b=>b.onclick=()=>{if(!S.base)return;const r=b.dataset.r,B=S.base;let c;
+  if(r==='90'||r==='-90'){c=mk(B.height,B.width);const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(B,-B.width/2,-B.height/2)}
+  else{c=mk(B.width,B.height);const x=c.getContext('2d');x.translate(r==='fh'?B.width:0,r==='fv'?B.height:0);x.scale(r==='fh'?-1:1,r==='fv'?-1:1);x.drawImage(B,0,0)}
+  commit(c)});
+
+/* resize controls */
+$$('#modes [data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;$$('#modes .btn').forEach(x=>x.classList.toggle('on',x===b));$('#mScale').classList.toggle('hide',S.mode!=='scale');$('#mDim').classList.toggle('hide',S.mode!=='dim');$('#mKb').classList.toggle('hide',S.mode!=='kb');draw()});
+$$('#fits [data-f]').forEach(b=>b.onclick=()=>{S.fit=b.dataset.f;$$('#fits .btn').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('#sc').oninput=e=>{$('#scV').textContent=e.target.value+'%';draw()};
+$('#w').oninput=()=>{if($('#lock').checked&&S.base)$('#h').value=Math.round($('#w').value/S.ratio);draw()};
+$('#h').oninput=()=>{if($('#lock').checked&&S.base)$('#w').value=Math.round($('#h').value*S.ratio);draw()};
+$('#lock').onchange=draw;
+$$('#presets .pre').forEach(b=>b.onclick=()=>{if(!S.base)return toast('আগে একটি ছবি দিন');$('#modes [data-m=dim]').click();$('#lock').checked=false;$('#w').value=b.dataset.w;$('#h').value=b.dataset.h;draw()});
+['bdW','bdC','wt','ws','wc','wo','wp','bgOn','bgC'].forEach(i=>$('#'+i).oninput=draw);
+$('#fmt').onchange=()=>{draw()};$('#q').oninput=e=>{$('#qV').textContent=e.target.value+'%';estimate()};
+
+/* rendering */
+function outSize(){const B=S.base;
+  if(S.mode==='scale'){const k=$('#sc').value/100;return[Math.max(1,Math.round(B.width*k)),Math.max(1,Math.round(B.height*k))]}
+  if(S.mode==='dim')return[Math.max(1,+$('#w').value||B.width),Math.max(1,+$('#h').value||B.height)];
+  return[B.width,B.height]}
+function paint(c,W,H,k=1,flat=false){
+  const B=S.base,b=Math.round((+$('#bdW').value||0)*k);W=Math.max(1,Math.round(W*k));H=Math.max(1,Math.round(H*k));
+  c.width=W+2*b;c.height=H+2*b;const x=c.getContext('2d');
+  if(flat){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+  if(b){x.fillStyle=$('#bdC').value;x.fillRect(0,0,c.width,c.height)}
+  if($('#bgOn').checked){x.fillStyle=$('#bgC').value;x.fillRect(b,b,W,H)}
+  x.save();x.beginPath();x.rect(b,b,W,H);x.clip();
+  const F=S.F;x.filter=`brightness(${F.bri}%) contrast(${F.con}%) saturate(${F.sat}%) hue-rotate(${F.hue}deg) blur(${F.blr*k}px)`;
+  let sx=0,sy=0,sw=B.width,sh=B.height,dx=b,dy=b,dw=W,dh=H;
+  if(S.mode==='dim'&&!$('#lock').checked&&S.fit!=='str'){
+    if(S.fit==='fit'){const s=Math.min(W/sw,H/sh);dw=sw*s;dh=sh*s;dx=b+(W-dw)/2;dy=b+(H-dh)/2}
+    else{const s=Math.max(W/sw,H/sh);sw=W/s;sh=H/s;sx=(B.width-sw)/2;sy=(B.height-sh)/2}}
+  x.drawImage(B,sx,sy,sw,sh,dx,dy,dw,dh);x.restore();x.filter='none';
+  const t=$('#wt').value.trim();
+  if(t){const fs=Math.max(8,Math.round(Math.min(W,H)*($('#ws').value/100))),p=Math.round(fs*.6),pos=$('#wp').value;
+    x.save();x.font=`700 ${fs}px 'Hind Siliguri',sans-serif`;x.fillStyle=$('#wc').value;x.globalAlpha=$('#wo').value/100;x.shadowColor='#0007';x.shadowBlur=fs/6;x.textBaseline='alphabetic';
+    const tw=x.measureText(t).width;
+    if(pos==='tile'){x.rotate(-Math.PI/6);const gx=tw+fs*2,gy=fs*3.2,d=Math.hypot(c.width,c.height);for(let yy=-d;yy<d;yy+=gy)for(let xx=-d;xx<d;xx+=gx)x.fillText(t,xx+((yy/gy)%2)*gx/2,yy)}
+    else{const L=pos.includes('l')?b+p:pos==='c'?(c.width-tw)/2:c.width-b-p-tw;const T=pos[0]==='t'?b+p+fs*.8:pos==='c'?c.height/2+fs*.3:c.height-b-p;x.fillText(t,L,T)}
+    x.restore()}
+}
+let raf=0;function draw(){if(!S.base)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(doDraw)}
+function doDraw(){
+  cv.style.display='block';
+  if(S.compare){cv.width=S.orig.width;cv.height=S.orig.height;cv.getContext('2d').drawImage(S.orig,0,0);return}
+  if(S.tab==='crop'){cv.width=S.base.width;cv.height=S.base.height;cv.getContext('2d').drawImage(S.base,0,0);if(!S.R)initCrop();else showOv();return}
+  ov.style.display='none';
+  const[w,h]=outSize();paint(cv,w,h);$('#sDim').textContent=cv.width+'×'+cv.height;estimate();
+}
+function blob(c,type,q){return new Promise(r=>c.toBlob(r,type,q))}
+let estT=0;function estimate(){clearTimeout(estT);estT=setTimeout(async()=>{if(!S.base||S.compare||S.tab==='crop')return;const f=$('#fmt').value;const b=await blob(cv,f,$('#q').value/100);if(b)$('#sEst').textContent=fmtKB(b.size/1024)},350)}
+const cmp=$('#cmp');
+['pointerdown'].forEach(e=>cmp.addEventListener(e,()=>{S.compare=true;doDraw()}));
+['pointerup','pointerleave','pointercancel'].forEach(e=>cmp.addEventListener(e,()=>{if(S.compare){S.compare=false;doDraw()}}));
+
+/* crop */
+function initCrop(){S.R=null;requestAnimationFrame(()=>{if(S.tab!=='crop'||!S.base)return;cv.width=S.base.width;cv.height=S.base.height;cv.getContext('2d').drawImage(S.base,0,0);cv.style.display='block';
+  const W=cv.clientWidth,H=cv.clientHeight;S.R={x:W*.1,y:H*.1,w:W*.8,h:H*.8};if(S.asp)fitAsp();showOv()})}
+function fitAsp(){const W=cv.clientWidth,H=cv.clientHeight,R=S.R;let w=Math.min(R.w,W),h=w/S.asp;if(h>H){h=H;w=h*S.asp}R.w=w;R.h=h;R.x=Math.min(Math.max(0,R.x),W-w);R.y=Math.min(Math.max(0,R.y),H-h)}
+function showOv(){const R=S.R;if(!R)return;ov.style.display='block';Object.assign(ov.style,{left:R.x+'px',top:R.y+'px',width:R.w+'px',height:R.h+'px'})}
+$$('#asp [data-a]').forEach(b=>b.onclick=()=>{S.asp=+b.dataset.a;$$('#asp .btn').forEach(x=>x.classList.toggle('on',x===b));if(S.R&&S.asp){fitAsp();showOv()}});
+let drag=null;
+ov.addEventListener('pointerdown',e=>{e.preventDefault();ov.setPointerCapture(e.pointerId);drag={h:e.target.dataset.h||'mv',x:e.clientX,y:e.clientY,r:{...S.R}}});
+ov.addEventListener('pointermove',e=>{if(!drag)return;const W=cv.clientWidth,H=cv.clientHeight,dx=e.clientX-drag.x,dy=e.clientY-drag.y,r=drag.r;
+  if(drag.h==='mv'){S.R.x=Math.min(Math.max(0,r.x+dx),W-r.w);S.R.y=Math.min(Math.max(0,r.y+dy),H-r.h)}
+  else{const left=drag.h.includes('w'),top=drag.h[0]==='n',A={x:left?r.x+r.w:r.x,y:top?r.y+r.h:r.y},P={x:Math.min(Math.max(0,(left?r.x:r.x+r.w)+dx),W),y:Math.min(Math.max(0,(top?r.y:r.y+r.h)+dy),H)};
+    let w=Math.abs(P.x-A.x),h=Math.abs(P.y-A.y);const dX=P.x<A.x?-1:1,dY=P.y<A.y?-1:1;
+    if(S.asp){h=w/S.asp;const mh=dY<0?A.y:H-A.y;if(h>mh){h=mh;w=h*S.asp}}
+    w=Math.max(24,w);h=Math.max(24,S.asp?w/S.asp:h);
+    S.R={x:dX<0?A.x-w:A.x,y:dY<0?A.y-h:A.y,w,h}}
+  showOv()});
+['pointerup','pointercancel'].forEach(t=>ov.addEventListener(t,()=>drag=null));
+$('#doCrop').onclick=()=>{if(!S.R||!S.base)return;const k=S.base.width/cv.clientWidth,R=S.R,c=mk(R.w*k,R.h*k);
+  c.getContext('2d').drawImage(S.base,R.x*k,R.y*k,R.w*k,R.h*k,0,0,c.width,c.height);S.R=null;commit(c);toast('ক্রপ হয়েছে')};
+
+/* export */
+async function build(){
+  const f=$('#fmt').value;let type=f,q=$('#q').value/100;const kb=+$('#kb').value,[w,h]=outSize(),flat=type==='image/jpeg';
+  if(S.mode==='kb'&&kb>0){
+    if(type==='image/png')type='image/webp';
+    const flatK=type==='image/jpeg';let best=null;
+    for(const k of [1,.85,.7,.55,.42,.32,.24,.18]){
+      const c=mk(1,1);paint(c,w,h,k,flatK);let lo=.03,hi=1,got=null;
+      for(let i=0;i<8;i++){const m=(lo+hi)/2,b=await blob(c,type,m);if(b.size/1024<=kb){got=b;lo=m}else hi=m}
+      if(!got){const b=await blob(c,type,.03);if(b.size/1024<=kb)got=b;else best=b}
+      if(got){return{blob:got,type,w:c.width,h:c.height,met:true}}
+    }
+    return{blob:best,type,w:0,h:0,met:false}}
+  const c=mk(1,1);paint(c,w,h,1,flat);return{blob:await blob(c,type,q),type,w:c.width,h:c.height,met:true}}
+$('#save').onclick=async()=>{
+  if(!S.base)return;const btn=$('#save');btn.disabled=true;btn.textContent='প্রসেস হচ্ছে…';
+  try{
+    const r=await build(),ext=r.type.split('/')[1].replace('jpeg','jpg'),name=`${S.name}-edited.${ext}`;
+    if(S.mode==='kb'&&!r.met)toast('টার্গেট সাইজে পৌঁছানো যায়নি, সবচেয়ে ছোট ভার্সন সেভ হচ্ছে');
+    else if(S.mode==='kb')toast(`সাইজ ${fmtKB(r.blob.size/1024)}, ${r.w}×${r.h}`);
+    let d=null;try{d=window.claude&&await claude.use('downloads')}catch(e){}
+    if(d){try{await d.save({filename:name,data:r.blob})}catch(e){if(e&&e.code!=='declined')toast('সেভ করা যায়নি')}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  }catch(e){toast('প্রসেস করা যায়নি')}
+  btn.disabled=false;btn.textContent='প্রসেস করে সেভ করুন'};
+$('#copy').onclick=async()=>{try{const c=mk(1,1),[w,h]=outSize();paint(c,w,h);await navigator.clipboard.write([new ClipboardItem({'image/png':await blob(c,'image/png')})]);toast('কপি হয়েছে')}catch(e){toast('এই ব্রাউজারে কপি করা যায়নি')}};
+</script>
 </body>
 </html>
