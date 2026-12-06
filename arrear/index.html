@@ -244,7 +244,6 @@
                 color: #000 !important;
                 font-weight: 700 !important;
             }
-            .neg { color: #000 !important; font-weight: 600; }
             .big {
                 font-size: 13px !important;
                 margin-top: 4px !important;
@@ -354,12 +353,13 @@
 
     <script>
         const $=id=>document.getElementById(id);
-        const bn=n=>Math.round(n).toLocaleString('bn-BD');
+        const bn=n=>(+n.toFixed(2)).toLocaleString('bn-BD');
         const OS={1:[78000,78000],2:[66000,76490],3:[56500,74400],4:[50000,71200],5:[43000,69850],6:[35500,67010],7:[29000,63410],8:[23000,55000],9:[22000,53060],10:[16000,38640],11:[12500,30230],12:[11300,27300],13:[11000,26590],14:[10200,24680],15:[9700,23490],16:[9300,22490],17:[8800,21310],18:[8600,20570],19:[8500,20010],20:[8250,19030]};
-        const NS={1:[156000,156000],2:[132000,153000],3:[113000,148800],4:[100000,136300],5:[86000,139700],6:[71000,134600],7:[58000,120600],8:[46000,95700],9:[44000,91500],10:[32000,73400],11:[24000,60500],12:[24300,58700],13:[24000,58000],14:[23500,56800],15:[21900,55200],16:[21900,52800],17:[21000,50900],18:[21000,50900],19:[20500,48400],20:[20000,48800]};
+        const NS={1:[156000,156000],2:[132000,153000],3:[113000,148800],4:[100000,136300],5:[86000,139700],6:[71000,134600],7:[58000,120600],8:[46000,95700],9:[44000,91500],10:[32000,73400],11:[25000,60500],12:[24300,58700],13:[24000,58000],14:[23500,56800],15:[21900,55200],16:[21900,52800],17:[21000,50900],18:[21000,50900],19:[20500,48400],20:[20000,48800]};
         function gen(s,m,r,up){const a=[s];let v=s,k=0;while(v<m){k++;const x=+((up?v*1.05:s*Math.pow(1.05,k))/r).toFixed(6);let n=Math.ceil(x)*r;if(n>=m){if(m>v)a.push(m);break}a.push(n);v=n}return a}
         let OLD={},NEW={};
         for(const g in OS){OLD[g]=gen(OS[g][0],OS[g][1],10,true);NEW[g]=gen(NS[g][0],NS[g][1],100,false)}
+        NEW[11]=[25000,26300,27700,29100,30600,32200,33900,35200,37000,38800,40700,42700,44800,47000,49300,51800,54400,57100,60000,60500];
         const LOC=[["ঢাকা উত্তর ও দক্ষিণ সিটি কর্পোরেশন",55],["অন্যান্য সিটি কর্পোরেশন",50],["বগুড়া সিটি / সাভার / কক্সবাজার পৌর এলাকা",45],["অন্যান্য সব স্থান",40]];
         function txt(T){return Object.keys(T).map(g=>g+": "+T[g].join(", ")).join("\n")}
         function parse(s){const o={};s.split("\n").forEach(l=>{const m=l.split(":");if(m.length==2){const a=m[1].split(",").map(x=>+x.trim()).filter(x=>x>0);if(a.length)o[+m[0].trim()]=a}});return o}
@@ -385,11 +385,15 @@
             fxs.push(oldInc?`১ জুলাই ২০২৬-এর বার্ষিক বেতনবৃদ্ধিসহ পূর্ণ নতুন মূল বেতন: <b>৳${bn(full)}</b>`:`বার্ষিক বেতনবৃদ্ধি যোগ হয়নি। পূর্ণ নতুন মূল বেতন: <b>৳${bn(full)}</b>`);
            }
            const pct=g<=9?0.4:0.5;
-           let instB=eq!==null?Math.round(old+(eq-old)*pct)+incv:Math.round(old+(full-old)*pct);
+           const part1=eq!==null?+((eq-old)*pct).toFixed(2):+((full-old)*pct).toFixed(2);
+           let instB=+(old+part1+(eq!==null?incv:0)).toFixed(2);
            if(+$("o_inst").value>0){instB=+$("o_inst").value;fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): <b>৳${bn(instB)}</b>`)}
-           else if(eq!==null)fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(eq)} − ${bn(old)} = ${bn(eq-old)}; ${bn(pct*100)}% = ${bn(Math.round((eq-old)*pct))}; প্রাপ্য বেতন = ${bn(old)} + ${bn(Math.round((eq-old)*pct))} = ${bn(old+Math.round((eq-old)*pct))}; ইনক্রিমেন্টসহ (জুলাই–ডিসেম্বর ২০২৬): + ${bn(incv)} = <b>৳${bn(instB)}</b>`);
+           else if(eq!==null)fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(eq)} − ${bn(old)} = ${bn(eq-old)}; ${bn(pct*100)}% = ${bn(part1)}; প্রাপ্য বেতন = ${bn(old)} + ${bn(part1)} = ${bn(old+part1)}; ইনক্রিমেন্টসহ (জুলাই–ডিসেম্বর ২০২৬): + ${bn(incv)} = <b>৳${bn(instB)}</b>`);
            else fxs.push(`প্রথম ধাপ (জুলাই–ডিসেম্বর ২০২৬): বৃদ্ধির ${bn(pct*100)}% = ${bn(old)} + ${bn(pct*100)}% × (${bn(full)} − ${bn(old)}) = <b>৳${bn(instB)}</b>`);
-           if(eq!==null)fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g<=9?30:25)}% (${bn(Math.round((eq-old)*(g<=9?.3:.25)))}) যোগে ৳${bn(instB+Math.round((eq-old)*(g<=9?.3:.25)))}; ১ জুলাই ২০২৭: পূর্ণ ৳${bn(full)}`);
+           if(eq!==null){
+               const p2=+((eq-old)*(g<=9?.3:.25)).toFixed(2);
+               fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g<=9?30:25)}% (${bn(p2)}) যোগে ৳${bn(instB+p2)}; ১ জুলাই ২০২৭: পূর্ণ ৳${bn(full)}`);
+           }
            $("fx").innerHTML=fxs.map(x=>"<li>"+x+"</li>").join("");
            
            const rate = (parseFloat($("hr").value) || 0) / 100;
