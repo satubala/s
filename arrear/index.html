@@ -301,11 +301,51 @@
             <div class="card">
                 <h2>বেতন তথ্য</h2>
                 <div class="grid">
-                    <div><label for="gr">বর্তমান (২০১৫ স্কেলের) গ্রেড</label><select id="gr"></select></div>
-                    <div><label for="b30">৩০ জুন ২০২৬ তারিখের মূল বেতন</label><select id="b30"></select><input id="b30c" type="number" min="0" class="hide" placeholder="টাকার অঙ্ক লিখুন"></div>
-                    <div><label for="bd">১ জুলাই ২০২৬-এ গৃহীত মূল বেতন <span class="hint">(বার্ষিক বৃদ্ধিসহ, যা তুলেছেন)</span></label><select id="bd"></select><input id="bdc" type="number" min="0" class="hide" placeholder="টাকার অঙ্ক লিখুন"></div>
-                    <div><label for="lc">কর্মস্থল (বাড়ি ভাড়ার হার)</label><select id="lc"></select></div>
-                    <div><label for="hr">বাড়ি ভাড়ার হার (%) <span class="hint">পে-স্লিপের সাথে মিলিয়ে নিন</span></label><input id="hr" type="number" step="0.5" min="0"></div>
+                    <div>
+                        <label for="gr">বর্তমান (২০১৫ স্কেলের) গ্রেড</label>
+                        <select id="gr">
+                            <option value="1">গ্রেড ১ (নির্ধারিত)</option>
+                            <option value="2">গ্রেড ২</option>
+                            <option value="3">গ্রেড ৩</option>
+                            <option value="4">গ্রেড ৪</option>
+                            <option value="5">গ্রেড ৫</option>
+                            <option value="6">গ্রেড ৬</option>
+                            <option value="7">গ্রেড ৭</option>
+                            <option value="8">গ্রেড ৮</option>
+                            <option value="9">গ্রেড ৯</option>
+                            <option value="10">গ্রেড ১০</option>
+                            <option value="11">গ্রেড ১১</option>
+                            <option value="12">গ্রেড ১২</option>
+                            <option value="13" selected>গ্রেড ১৩</option>
+                            <option value="14">গ্রেড ১৪</option>
+                            <option value="15">গ্রেড ১৫</option>
+                            <option value="16">গ্রেড ১৬</option>
+                            <option value="17">গ্রেড ১৭</option>
+                            <option value="18">গ্রেড ১৮</option>
+                            <option value="19">গ্রেড ১৯</option>
+                            <option value="20">গ্রেড ২০</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="b30">৩০ জুন ২০২৬ তারিখের মূল বেতন</label>
+                        <select id="b30"><option value="">— নির্বাচন করুন —</option><option value="x">অন্য অঙ্ক লিখব</option></select>
+                        <input id="b30c" type="number" min="0" class="hide" placeholder="টাকার অঙ্ক লিখুন">
+                    </div>
+                    <div>
+                        <label for="bd">১ জুলাই ২০২৬-এ গৃহীত মূল বেতন <span class="hint">(বার্ষিক বৃদ্ধিসহ, যা তুলেছেন)</span></label>
+                        <select id="bd"><option value="">— নির্বাচন করুন —</option><option value="x">অন্য অঙ্ক লিখব</option></select>
+                        <input id="bdc" type="number" min="0" class="hide" placeholder="টাকার অঙ্ক লিখুন">
+                    </div>
+                    <div>
+                        <label for="lc">কর্মস্থল (বাড়ি ভাড়ার হার)</label>
+                        <select id="lc">
+                            <option value="55">ঢাকা উত্তর ও দক্ষিণ সিটি কর্পোরেশন</option>
+                            <option value="50">অন্যান্য সিটি কর্পোরেশন</option>
+                            <option value="45" selected>বগুড়া সিটি / সাভার / কক্সবাজার পৌর এলাকা</option>
+                            <option value="40">অন্যান্য সব স্থান</option>
+                        </select>
+                    </div>
+                    <div><label for="hr">বাড়ি ভাড়ার হার (%) <span class="hint">পে-স্লিপের সাথে মিলিয়ে নিন</span></label><input id="hr" type="number" step="0.5" min="0" value="45"></div>
                     <div><label for="mo">বকেয়ার মাস সংখ্যা</label><input id="mo" type="number" min="1" max="6" value="3"></div>
                 </div>
                 
@@ -430,9 +470,10 @@
             }
 
             function fillSteps() {
-                const g = $("gr").value;
-                opts($("b30"), OLD[g], "— নির্বাচন করুন —");
-                opts($("bd"), OLD[g], "— নির্বাচন করুন —");
+                const g = $("gr").value || "13";
+                const list = OLD[g] || [];
+                opts($("b30"), list, "— নির্বাচন করুন —");
+                opts($("bd"), list, "— নির্বাচন করুন —");
                 $("b30c").classList.add("hide");
                 $("bdc").classList.add("hide");
             }
@@ -454,7 +495,7 @@
             }
 
             function calc() {
-                const g = +$("gr").value;
+                const g = +($("gr").value || 13);
                 const old = val("b30", "b30c");
                 const dr = val("bd", "bdc");
                 if (!old || !dr) {
@@ -564,11 +605,9 @@
             };
 
             function init() {
-                $("gr").innerHTML = Object.keys(OS).map(g => `<option value="${g}">গ্রেড ${bn(g)}${g == 1 ? " (নির্ধারিত)" : ""}</option>`).join("");
-                $("gr").value = "13";
-                $("lc").innerHTML = LOC.map(l => `<option value="${l[1]}">${l[0]}</option>`).join("");
-                $("lc").value = "45";
-                $("hr").value = "45";
+                if (!$("gr").value) $("gr").value = "13";
+                if (!$("lc").value) $("lc").value = "45";
+                if (!$("hr").value) $("hr").value = $("lc").value || "45";
                 $("tOld").value = txt(OLD);
                 $("tNew").value = txt(NEW);
 
