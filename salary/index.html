@@ -328,6 +328,62 @@
             .calculator-card, .result-card { padding: 20px 15px; }
             .calculator-title, .result-title { font-size: 1.8rem; }
         }
+
+        /* ===== PRINT: Black & White, 1 page A4 ===== */
+        .print-only { display: none; }
+
+        @media print {
+            @page { size: A4 portrait; margin: 8mm; }
+
+            :root {
+                --bg-base: #fff; --bg-gradient: none; --card-bg: #fff;
+                --border: #000; --accent-gold: #000; --text-bright: #000; --text-dim: #000;
+                --input-bg: #fff; --table-row-bg: #fff; --date-box-bg: #fff;
+                --date-val-color: #000; --net-salary-bg: #fff;
+            }
+
+            /* Sob kichu black & white */
+            * {
+                color: #000 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                text-shadow: none !important;
+                border-color: #000 !important;
+                border-radius: 0 !important;
+            }
+
+            html, body { background: #fff !important; min-height: 0 !important; font-size: 8pt; }
+
+            /* Print-e dorkar nei */
+            .masthead, footer, .arrear-card, .zone-card,
+            .no-print, #inputSection { display: none !important; }
+
+            .print-only { display: block; text-align: center; font-weight: 700; font-size: 8.5pt; margin-top: 4px; }
+
+            .v2-page { padding: 0; }
+            .v2-layout { max-width: none; }
+
+            .result-title { font-size: 12pt; margin: 0 0 2px; }
+
+            .result-card { margin-top: 5px; padding: 5px; border: 1px solid #000; break-inside: avoid; }
+            .section-title { margin: 0 0 4px; padding: 2px 6px; font-size: 9pt; border: 1px solid #000; }
+
+            .table-responsive { overflow: visible !important; }
+            .result-table, .salary-table { font-size: 8pt; border-collapse: collapse; }
+            .result-table td, .salary-table th, .salary-table td { padding: 1.5px 5px; border: 1px solid #000; }
+            .result-table small { display: inline; font-size: 7pt; margin: 0 0 0 4px; }
+
+            .date-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 5px; }
+            .date-box { padding: 3px; border: 1px solid #000; }
+            .date-value { margin: 2px 0; font-size: 10pt; }
+            .date-box small { font-size: 7pt; }
+
+            .net-salary { margin-top: 4px; padding: 3px; font-size: 9pt; border: 1px solid #000; }
+            .note-box { margin-top: 5px; padding: 4px; font-size: 7pt; line-height: 1.35; border: 1px solid #000; }
+
+            #salaryTables .result-card:nth-child(n) { break-inside: avoid; }
+        }
     </style>
 </head>
 <body>
@@ -349,7 +405,7 @@
                 </h3>
 
                 <!-- Top Arrear Bill Link Card -->
-                <div class="calculator-card text-center mb-3" style="background: rgba(16, 185, 129, 0.08); border: 1px dashed var(--accent-gold); padding: 15px; border-radius: 20px;">
+                <div class="calculator-card text-center mb-3 arrear-card" style="background: rgba(16, 185, 129, 0.08); border: 1px dashed var(--accent-gold); padding: 15px; border-radius: 20px;">
                     <a href="https://satu.pro.bd/salary/arrear" class="text-decoration-none" style="color: var(--accent-gold); font-weight: 700; font-size: 1rem; display: block;">
                         <i class="fas fa-file-invoice-dollar me-2"></i> বকেয়া বিলের হিসাব দেখতে এখানে ক্লিক করুন।
                     </a>
@@ -491,18 +547,18 @@
                     ================================================== -->
                     <div class="result-card">
                         <h5 class="section-title">
-                            পর্যায়ভিত্তিক প্রাপ্য মূল বেতন
+                            পর্যায়ভিত্তিক প্রাপ্য মূল বেতন
                         </h5>
                         <div class="date-grid">
                             <div class="date-box">
                                 <div class="date-title">১ জুলাই ২০২৬</div>
                                 <div class="date-value" id="salaryJuly2026"></div>
-                                <small>বর্ধিত বেতনের পর্যায়ভিত্তিক হার</small>
+                                <small>বর্ধিত বেতনের পর্যায়ভিত্তিক হার</small>
                             </div>
                             <div class="date-box">
-                                <div class="date-title">১ জানুয়ারি ২০২৭</div>
+                                <div class="date-title">১ জানুয়ারি ২০২৭</div>
                                 <div class="date-value" id="salaryJanuary2027"></div>
-                                <small>বর্ধিত বেতনের পর্যায়ভিত্তিক হার</small>
+                                <small>বর্ধিত বেতনের পর্যায়ভিত্তিক হার</small>
                             </div>
                             <div class="date-box">
                                 <div class="date-title">১ জুলাই ২০২৭</div>
@@ -515,7 +571,7 @@
                     <!-- =================================================
                          ZONE SELECTION
                     ================================================== -->
-                    <div class="result-card">
+                    <div class="result-card zone-card">
                         <h5 class="section-title">
                             কর্মস্থল নির্বাচন করুন
                         </h5>
@@ -529,26 +585,30 @@
                     <!-- =================================================
                          SALARY TABLES
                     ================================================== -->
+                    <div class="print-only" id="printZone"></div>
                     <div id="salaryTables"></div>
 
                     <div class="note-box">
                         <strong>বিশেষ দ্রষ্টব্য:</strong><br>
                         এই হিসাব বর্তমানে <strong>১ম গ্রেড থেকে ২০তম গ্রেড</strong> এর জন্য প্রযোজ্য।<br>
-                        ২০২৬–২০২৭ সালের অন্যান্য ভাতাদি ২০১৫ সালের প্রচলিত হিসাব অনুযায়ী রাখা হয়েছে।<br>
-                        ১ম–৯ম গ্রেডে পর্যায়ভিত্তিক বেতন ৪০% ও ৭০% এবং ১০ম–২০তম গ্রেডে ৫০% ও ৭৫% হারে হিসাব করা হয়েছে।<br>
+                        ২০২৬–২০২৭ সালের অন্যান্য ভাতাদি ২০১৫ সালের প্রচলিত হিসাব অনুযায়ী রাখা হয়েছে।<br>
+                        ১ম–৯ম গ্রেডে পর্যায়ভিত্তিক বেতন ৪০% ও ৭০% এবং ১০ম–২০তম গ্রেডে ৫০% ও ৭৫% হারে হিসাব করা হয়েছে।<br>
                         ২০২৮ সালের নতুন ভাতার হিসাব পরবর্তীতে যুক্ত করা হবে।
                     </div>
 
                     <!-- Bottom Arrear Bill Link Card -->
-                    <div class="result-card text-center mt-3" style="background: rgba(16, 185, 129, 0.08); border: 1px dashed var(--accent-gold); padding: 20px; border-radius: 20px;">
+                    <div class="result-card text-center mt-3 arrear-card" style="background: rgba(16, 185, 129, 0.08); border: 1px dashed var(--accent-gold); padding: 20px; border-radius: 20px;">
                         <a href="https://satu.pro.bd/salary/arrear" class="text-decoration-none" style="color: var(--accent-gold); font-weight: 700; font-size: 1.05rem; display: block;">
                             <i class="fas fa-file-invoice-dollar me-2"></i> বকেয়া বিলের হিসাব দেখতে এখানে ক্লিক করুন।
                         </a>
                     </div>
 
-                    <!-- RESET -->
-                    <div class="text-center mt-4">
-                        <button type="button" id="resetButton" class="btn">
+                    <!-- PRINT + RESET -->
+                    <div class="text-center mt-4 no-print">
+                        <button type="button" id="printButton" class="btn calculate-button" style="margin-top:0">
+                            🖨️ প্রিন্ট করুন
+                        </button>
+                        <button type="button" id="resetButton" class="btn mt-3">
                             ↻ নতুন করে হিসাব করুন
                         </button>
                     </div>
@@ -679,7 +739,7 @@
             const stepIndex = oldScale.indexOf(basic);
 
             if (stepIndex === -1) {
-                alert("আপনার দেওয়া বর্তমান বেসিক নির্বাচিত গ্রেডের কোনো ধাপের সঙ্গে মিলছে না।\n\nঅনুগ্রহ করে সঠিক বেসিক অথবা গ্রেড নির্বাচন করুন।");
+                alert("আপনার দেওয়া বর্তমান বেসিক নির্বাচিত গ্রেডের কোনো ধাপের সঙ্গে মিলছে না।\n\nঅনুগ্রহ করে সঠিক বেসিক অথবা গ্রেড নির্বাচন করুন।");
                 return;
             }
 
@@ -785,13 +845,13 @@
 
             const allowances = [
                 { name: "বেসিক", amount: basic },
-                { name: "বাসা ভাড়া", amount: house },
+                { name: "বাসা ভাড়া", amount: house },
                 { name: "চিকিৎসা ভাতা", amount: medical },
                 { name: "শিক্ষা ভাতা", amount: currentData.education },
             ];
 
             if (tiffinAllowance > 0) allowances.push({ name: "টিফিন ভাতা", amount: tiffinAllowance });
-            if (transportAllowance > 0) allowances.push({ name: "যাতায়াত ভাতা", amount: transportAllowance });
+            if (transportAllowance > 0) allowances.push({ name: "যাতায়াত ভাতা", amount: transportAllowance });
 
             const welfare = Math.min(basic * 0.01, 150);
             const deductions = [
@@ -861,10 +921,14 @@
             if (!selectedZone) return;
 
             const zone = selectedZone.value;
+
+            const zoneNames = { normal: "সাধারণ জেলা", dhaka: "ঢাকা সিটি", othercity: "অন্যান্য সিটি কর্পোরেশন" };
+            document.getElementById("printZone").innerText = "কর্মস্থল: " + zoneNames[zone];
+
             let html = "";
 
             html += createSalaryTable("১ জুলাই ২০২৬ থেকে প্রাপ্য বেতন ও ভাতা", currentData.salaryJuly2026, zone, currentData.grade, false);
-            html += createSalaryTable("১ জানুয়ারি ২০২৭ থেকে প্রাপ্য বেতন ও ভাতা", currentData.salaryJanuary2027, zone, currentData.grade, false);
+            html += createSalaryTable("১ জানুয়ারি ২০২৭ থেকে প্রাপ্য বেতন ও ভাতা", currentData.salaryJanuary2027, zone, currentData.grade, false);
             html += createSalaryTable("১ জুলাই ২০২৭ থেকে প্রাপ্য বেতন ও ভাতা", currentData.salaryJuly2027, zone, currentData.grade, true);
 
             document.getElementById("salaryTables").innerHTML = html;
@@ -885,6 +949,10 @@
             document.getElementById("basicHelp").innerText = "গ্রেড নির্বাচন করলে সংশ্লিষ্ট বেতন ধাপগুলো এখানে প্রদর্শিত হবে।";
 
             window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        document.getElementById("printButton").addEventListener("click", function() {
+            window.print();
         });
     </script>
 </body>
