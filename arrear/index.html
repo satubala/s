@@ -8,73 +8,36 @@
     <meta name="author" content="SATU (satu.pro.bd)">
     <meta name="copyright" content="Copyright © 2026 SATU. All Rights Reserved. Unlawful copying, scraping, or redistribution is strictly prohibited.">
     <meta name="designer" content="SATU Engineering Team">
-    <title>বকেয়া বেতন (এরিয়ার বিল) ক্যালকুলেটর ২০২৬</title>
-<meta name="description" content="নতুন পে স্কেল ২০২৬ অনুযায়ী সরকারি চাকরিজীবীদের বকেয়া বেতন বা এরিয়ার বিল সহজেই হিসাব করুন।">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://satu.pro.bd/salary/arrear">
+    <title>বকেয়া বেতন (এরিয়ার বিল) ক্যালকুলেটর ২০২৬</title>
+    <meta name="description" content="নতুন পে স্কেল ২০২৬ অনুযায়ী সরকারি চাকরিজীবীদের বকেয়া বেতন বা এরিয়ার বিল সহজেই হিসাব করুন।">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://satu.pro.bd/salary/arrear">
 
-<meta property="og:type" content="website">
-<meta property="og:locale" content="bn_BD">
-<meta property="og:url" content="https://satu.pro.bd/salary/arrear">
-<meta property="og:title" content="বকেয়া বেতন (এরিয়ার বিল) ক্যালকুলেটর ২০২৬">
-<meta property="og:description" content="নতুন পে স্কেল ২০২৬ অনুযায়ী সরকারি চাকরিজীবীদের বকেয়া বেতন বা এরিয়ার বিল হিসাব করুন।">
-<meta property="og:image" content="https://satu.pro.bd/og-image.png">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="bn_BD">
+    <meta property="og:url" content="https://satu.pro.bd/salary/arrear">
+    <meta property="og:title" content="বকেয়া বেতন (এরিয়ার বিল) ক্যালকুলেটর ২০২৬">
+    <meta property="og:description" content="নতুন পে স্কেল ২০২৬ অনুযায়ী সরকারি চাকরিজীবীদের বকেয়া বেতন বা এরিয়ার বিল হিসাব করুন।">
+    <meta property="og:image" content="https://satu.pro.bd/og-image.png">
 
     <link rel="icon" type="image/svg+xml" href="/icon.svg"> 
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet">
     
     <style>
-        /* --- Light Mode (Default variables) --- */
+        /* --- Monochrome Black & White Theme --- */
         :root {
-            --bg-base: #f1f5f9;
-            --bg-gradient: radial-gradient(circle at top right, #d1fae5, #f1f5f9);
-            --card-bg: rgba(255, 255, 255, 0.85);
-            --glass: rgba(255, 255, 255, 0.75);
-            --glass-hover: rgba(255, 255, 255, 0.95);
-            --glass-border: rgba(16, 185, 129, 0.3);
-            --accent-cyan: #047857;
-            --accent-gold: #047857;
-            --accent-red: #e11d48;
-            --text-main: #0f172a;
-            --text-dim: #475569;
-            --header-bg: rgba(255, 255, 255, 0.85);
-            --bad: #a4262c;
-            --table-row-bg: rgba(255, 255, 255, 0.6);
+            --bg-base: #f5f5f5;
+            --card-bg: #ffffff;
+            --border-color: #d4d4d4;
+            --border-dark: #262626;
+            --accent: #171717;
+            --text-main: #111111;
+            --text-dim: #525252;
+            --header-bg: #ffffff;
+            --table-head-bg: #eeeeee;
+            --table-tot-bg: #e5e5e5;
             --input-bg: #ffffff;
-            --input-border: #cbd5e1;
-        }
-
-        @media print {
-          @page {
-            size: A4;
-            margin: 10mm;
-          }
-          body {
-            width: 100%;
-            margin: 0;
-          }
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-base: #020617;
-                --bg-gradient: radial-gradient(circle at top right, #064e3b, #020617);
-                --card-bg: rgba(15, 23, 42, 0.7);
-                --glass: rgba(30, 41, 59, 0.75);
-                --glass-hover: rgba(51, 65, 85, 0.95);
-                --glass-border: rgba(251, 191, 36, 0.2);
-                --accent-cyan: #fbbf24;
-                --accent-gold: #fbbf24;
-                --accent-red: #f43f5e;
-                --text-main: #f8fafc;
-                --text-dim: #94a3b8;
-                --header-bg: rgba(10, 15, 29, 0.85);
-                --bad: #f85149;
-                --table-row-bg: rgba(0, 0, 0, 0.3);
-                --input-bg: rgba(0, 0, 0, 0.5);
-                --input-border: rgba(251, 191, 36, 0.2);
-            }
         }
 
         html, body {
@@ -82,13 +45,11 @@
             width: 100%;
             margin: 0;
             padding: 0;
-            background: var(--bg-gradient);
-            background-attachment: fixed;
+            background: var(--bg-base);
         }
 
-        * { 
-            box-sizing: border-box; 
-            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); 
+        * {
+            box-sizing: border-box;
         }
 
         body {
@@ -104,12 +65,11 @@
         /* --- Header --- */
         header {
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
             padding: 12px 15px;
             background: var(--header-bg);
-            backdrop-filter: blur(15px);
-            border-bottom: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--border-color);
             position: sticky;
             top: 0;
             z-index: 1000;
@@ -119,7 +79,6 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            flex: 1;
             text-align: center;
         }
 
@@ -127,85 +86,23 @@
             height: 35px;
             width: auto;
             margin-bottom: 2px;
-            filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.4));
+            filter: grayscale(100%);
         }
-
-        .icon-btn {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            color: var(--text-main);
-            padding: 10px;
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .icon-btn:hover { border-color: var(--accent-cyan); background: var(--glass-hover); }
-
-        /* --- Side Menu --- */
-        .side-menu {
-            position: fixed;
-            top: 0;
-            left: -100%;
-            width: 300px;
-            height: 100%;
-            background: var(--bg-base);
-            box-shadow: 20px 0 50px rgba(0,0,0,0.3);
-            z-index: 2000;
-            padding: 20px;
-            transition: 0.4s ease;
-            overflow-y: auto;
-        }
-        .side-menu.active { left: 0; }
-
-        .menu-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 25px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--glass-border);
-        }
-
-        .side-menu h3 { color: var(--accent-cyan); margin: 0; border-left: 4px solid var(--accent-gold); padding-left: 10px; }
-        .close-btn { color: var(--accent-red); border: none; background: none; cursor: pointer; display: flex; align-items: center; }
-
-        .menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; z-index: 1500; backdrop-filter: blur(4px); }
-        .menu-overlay.active { display: block; }
-
-        .menu-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: var(--text-main);
-            text-decoration: none;
-            padding: 12px 15px;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            margin-bottom: 10px;
-            font-weight: 500;
-        }
-        .menu-link:hover { border-color: var(--accent-cyan); background: var(--glass-hover); transform: translateX(4px); }
 
         /* --- Main Layout & Cards --- */
         .wrap { max-width: 900px; margin: 0 auto; padding: 20px 15px; width: 100%; flex: 1; }
         
-        h1 { font-size: 1.4rem; margin: 0 0 5px; color: var(--accent-cyan); }
-        h2 { font-size: 1.05rem; margin: 0 0 12px; color: var(--accent-cyan); }
+        h1 { font-size: 1.4rem; margin: 0 0 5px; color: var(--text-main); }
+        h2 { font-size: 1.05rem; margin: 0 0 12px; color: var(--text-main); }
         .sub { color: var(--text-dim); margin: 0 0 16px; font-size: 0.92rem; }
 
         .card {
             background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
             padding: 20px;
             margin-bottom: 16px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
         }
-        .card:hover { border-color: rgba(251, 191, 36, 0.3); }
 
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
         
@@ -213,8 +110,8 @@
         input, select, textarea {
             width: 100%;
             padding: 10px 12px;
-            border: 1px solid var(--input-border);
-            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
             background: var(--input-bg);
             color: var(--text-main);
             font-family: inherit;
@@ -222,32 +119,34 @@
         }
         input:focus, select:focus, textarea:focus {
             outline: none;
-            border-color: var(--accent-cyan);
-            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15);
+            border-color: var(--border-dark);
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
         }
 
         .hint { font-size: 0.78rem; color: var(--text-dim); font-weight: 400; }
         .chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin-top: 12px; cursor: pointer; }
-        .chk input { width: auto; margin-top: 4px; accent-color: var(--accent-cyan); }
+        .chk input { width: auto; margin-top: 4px; accent-color: var(--accent); }
         .hide { display: none; }
 
         button {
-            background: var(--accent-cyan);
-            color: #000;
-            border: 0;
-            border-radius: 10px;
+            background: var(--accent);
+            color: #ffffff;
+            border: 1px solid var(--accent);
+            border-radius: 8px;
             padding: 10px 18px;
             cursor: pointer;
             font-weight: 700;
             font-family: inherit;
         }
-        button:hover { opacity: 0.9; transform: translateY(-1px); }
-        button.sec { background: transparent; color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
+        button:hover { background: #333333; }
+        button.sec { background: #ffffff; color: var(--accent); border: 1px solid var(--accent); }
+        button.sec:hover { background: #f0f0f0; }
 
         .warn {
-            background: rgba(251, 191, 36, 0.1);
-            border: 1px solid var(--accent-gold);
-            border-radius: 12px;
+            background: #fafafa;
+            border: 1px solid var(--border-dark);
+            border-left: 4px solid var(--border-dark);
+            border-radius: 8px;
             padding: 12px 16px;
             font-size: 0.88rem;
             margin-bottom: 16px;
@@ -258,71 +157,130 @@
         /* --- Tables & Output --- */
         .scroll { overflow-x: auto; width: 100%; }
         table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 6px; }
-        th, td { border: 1px solid var(--glass-border); padding: 8px 10px; text-align: right; background: var(--table-row-bg); }
+        th, td { border: 1px solid #999999; padding: 8px 10px; text-align: right; background: #ffffff; color: var(--text-main); }
         th:first-child, td:first-child { text-align: left; }
-        th { background: rgba(251, 191, 36, 0.15); color: var(--accent-cyan); font-weight: 600; }
-        tr.tot td { font-weight: 700; background: rgba(251, 191, 36, 0.2); color: var(--accent-cyan); }
+        th { background: var(--table-head-bg); color: var(--text-main); font-weight: 700; }
+        tr.tot td { font-weight: 700; background: var(--table-tot-bg); color: var(--text-main); }
         
-        .neg { color: var(--bad); }
-        .big { font-size: 1.5rem; font-weight: 700; color: var(--accent-cyan); margin-top: 10px; }
-        .steps li { margin: 4px 0; color: var(--text-dim); }
+        .neg { color: #000000; font-weight: 700; }
+        .big { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-top: 10px; }
+        .steps { margin: 4px 0; padding-left: 20px; }
+        .steps li { margin: 3px 0; color: var(--text-dim); }
         .steps li b { color: var(--text-main); }
 
         textarea { font-family: monospace; font-size: 0.8rem; min-height: 180px; resize: vertical; }
         
-        .sign { display: flex; justify-content: space-between; margin-top: 40px; font-size: 0.88rem; gap: 20px; }
-        .sign div { border-top: 1px solid var(--text-dim); padding-top: 6px; flex: 1; text-align: center; color: var(--text-dim); }
+        .sign { display: flex; justify-content: space-between; margin-top: 44px; font-size: 0.9rem; gap: 80px; }
+        .sign div { border-top: 1px solid #333333; padding-top: 6px; flex: 1; text-align: center; color: var(--text-main); }
 
-        .hd { text-align: center; display: none; margin-bottom: 20px; }
+        .hd { text-align: center; display: none; margin-bottom: 12px; }
         
-        details summary { cursor: pointer; color: var(--accent-cyan); font-weight: 600; padding: 4px 0; }
+        details summary { cursor: pointer; color: var(--text-main); font-weight: 600; padding: 4px 0; }
 
         /* Footer */
-        footer { background: var(--header-bg); padding: 25px 20px; border-top: 1px solid var(--glass-border); text-align: center; margin-top: auto; }
+        footer { background: var(--header-bg); padding: 20px; border-top: 1px solid var(--border-color); text-align: center; margin-top: auto; }
         .footer-legal { font-size: 0.75rem; color: var(--text-dim); line-height: 1.5; }
 
+        /* --- Single-Page A4 Print Optimization --- */
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+
         @media print {
-            body { background: #fff !important; color: #000 !important; }
-            .noprint { display: none !important; }
-            .card { border: 0; padding: 0; background: #fff !important; box-shadow: none !important; }
-            .hd { display: block; }
-            .wrap { padding: 0; max-width: 100%; }
-            input, select, textarea { background: #fff !important; color: #000 !important; border: 1px solid #000 !important; }
-            table, th, td { border: 1px solid #000 !important; color: #000 !important; }
-            th, tr.tot td { background: #f0f0f0 !important; color: #000 !important; }
-            .big { color: #0b6b4d !important; }
-            .sign div { border-top: 1px solid #000 !important; color: #000 !important; }
+            html, body {
+                width: 100%;
+                height: auto;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                color: #000 !important;
+                font-size: 11px !important;
+                line-height: 1.3 !important;
+                overflow: visible !important;
+            }
+            .noprint, header, footer { display: none !important; }
+            .wrap {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .card {
+                border: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #fff !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .hd { display: block !important; margin-bottom: 6px !important; }
+            .hd h2 { font-size: 13.5px !important; margin: 0 !important; color: #000 !important; }
+            #who { margin: 0 0 6px !important; font-size: 11px !important; color: #000 !important; }
+            h2 {
+                font-size: 11.5px !important;
+                margin: 7px 0 3px !important;
+                color: #000 !important;
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+            .steps {
+                margin: 2px 0 !important;
+                padding-left: 16px !important;
+                font-size: 10.5px !important;
+                line-height: 1.25 !important;
+            }
+            .steps li { margin: 1px 0 !important; color: #000 !important; }
+            .steps li b { color: #000 !important; }
+            table {
+                font-size: 10.5px !important;
+                margin-top: 2px !important;
+                line-height: 1.2 !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            th, td {
+                padding: 3px 6px !important;
+                border: 1px solid #000 !important;
+                color: #000 !important;
+                background: #fff !important;
+            }
+            th, tr.tot td {
+                background: #efefef !important;
+                color: #000 !important;
+                font-weight: 700 !important;
+            }
+            .big {
+                font-size: 13px !important;
+                margin-top: 4px !important;
+                color: #000 !important;
+            }
+            .sign {
+                margin-top: 28px !important;
+                gap: 80px !important;
+                font-size: 10.5px !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            .sign div { border-top: 1px solid #000 !important; color: #000 !important; padding-top: 3px !important; }
+            .hint {
+                margin-top: 6px !important;
+                font-size: 9.5px !important;
+                line-height: 1.25 !important;
+                color: #222 !important;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="menu-overlay" id="overlay" onclick="toggleMenu()"></div>
-
-    <div class="side-menu" id="sideMenu">
-        <div class="menu-header">
-            <h3>Quick Access</h3>
-            <button class="close-btn" onclick="toggleMenu()"><i data-lucide="x" size="24"></i></button>
-        </div>
-        <nav style="display:flex; flex-direction:column; gap:4px;">
-            <a href="/" class="menu-link"><i data-lucide="home" size="18"></i> Home</a>
-            <a href="https://dpe.gopalganj.gov.bd/pages/notices" class="menu-link" target="_blank"><i data-lucide="map-pin" size="18"></i> DPE Gopalganj</a>
-            <a href="https://dpe.gov.bd/pages/notices" class="menu-link" target="_blank"><i data-lucide="bell" size="18"></i> DPE Notice</a>
-            <a href="/salary" class="menu-link"><i data-lucide="wallet" size="18"></i> Salary Calculator</a>
-            <a href="/age" class="menu-link"><i data-lucide="calendar" size="18"></i> Age Calculator</a>
-            <a href="/photo" class="menu-link"><i data-lucide="image" size="18"></i> Photo Tools</a>
-            <a href="/data" class="menu-link"><i data-lucide="school" size="18"></i> Student Management</a>
-        </nav>
-    </div>
-
     <header class="noprint">
-        <button class="icon-btn" onclick="toggleMenu()"><i data-lucide="menu" size="20"></i></button>
         <div class="header-center">
             <a href="/" style="text-decoration:none; display:flex; flex-direction:column; align-items:center;">
                 <img src="/logo.png" alt="satu.pro.bd" class="header-img">
             </a>
         </div>
-        <div style="width: 42px;"></div>
     </header>
 
     <div class="wrap">
@@ -365,7 +323,7 @@
         </div>
 
         <div id="out" class="card hide">
-            <div class="hd"><h2 style="font-size:1.2rem; color:#000;">জাতীয় বেতনস্কেল ২০২৬ — বকেয়া বিল বিবরণী</h2></div>
+            <div class="hd"><h2>জাতীয় বেতনস্কেল ২০২৬ — বকেয়া বিল বিবরণী</h2></div>
             <p id="who" style="margin:0 0 14px; font-weight: 500;"></p>
             
             <h2>১. নতুন মূল বেতন নির্ধারণ</h2>
@@ -378,7 +336,6 @@
             <div id="mn" class="scroll"></div>
             
             <div class="sign">
-                <div>প্রস্তুতকারী</div>
                 <div>যাচাইকারী</div>
                 <div>প্রতিষ্ঠান প্রধান</div>
             </div>
@@ -402,11 +359,6 @@
     </footer>
 
     <script>
-        function toggleMenu() {
-            document.getElementById('sideMenu').classList.toggle('active');
-            document.getElementById('overlay').classList.toggle('active');
-        }
-
         const $=id=>document.getElementById(id);
         const bn=n=>Math.round(n).toLocaleString('bn-BD');
         const OS={1:[78000,78000],2:[66000,76490],3:[56500,74400],4:[50000,71200],5:[43000,69850],6:[35500,67010],7:[29000,63410],8:[23000,55000],9:[22000,53060],10:[16000,38640],11:[12500,30230],12:[11300,27300],13:[11000,26590],14:[10200,24680],15:[9700,23490],16:[9300,22490],17:[8800,21310],18:[8600,20570],19:[8500,20010],20:[8250,19030]};
@@ -462,12 +414,7 @@
            const negDec = v => v < 0 ? `<span class="neg">−${Math.abs(v).toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>` : v.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
            let h = `<tr><th>বিবরণ</th><th>প্রাপ্য (নতুন আদেশে)</th><th>গৃহীত (যা তুলেছেন)</th><th>সমন্বয় (প্রাপ্য − গৃহীত)</th></tr>`;
-           h += row([
-               "মূল বেতন", 
-               bn(instB), 
-               bn(dr), 
-               neg(bd)
-           ]);
+           h += row(["মূল বেতন", bn(instB), bn(dr), neg(bd)]);
            h += row([
                `বাড়ি ভাড়া (${bn(rate*100)}%) — প্রাপ্য: ৩০ জুনের মূল বেতনে; গৃহীত: তোলা মূল বেতনে`, 
                hrE % 1 !== 0 ? hrE.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : bn(hrE), 
@@ -480,12 +427,7 @@
                sp % 1 !== 0 ? sp.toLocaleString('bn-BD', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : bn(sp), 
                negDec(-sp)
            ]);
-           h += row([
-               "মাসিক বকেয়া", 
-               "", 
-               "", 
-               negDec(mon)
-           ], "tot");
+           h += row(["মাসিক বকেয়া", "", "", negDec(mon)], "tot");
            
            $("tb").innerHTML = h;
            
