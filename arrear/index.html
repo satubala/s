@@ -287,7 +287,13 @@
                 <h2>ব্যক্তিগত তথ্য (বিবরণীর শিরোনামে আসবে)</h2>
                 <div class="grid">
                     <div><label for="nm">নাম</label><input id="nm" placeholder="আপনার নাম"></div>
-                    <div><label for="dg">পদবি</label><input id="dg" placeholder="যেমন: সহকারী শিক্ষক"></div>
+                    <div>
+                        <label for="dg">পদবি</label>
+                        <select id="dg">
+                            <option value="সহকারী শিক্ষক" selected>সহকারী শিক্ষক</option>
+                            <option value="প্রধান শিক্ষক">প্রধান শিক্ষক</option>
+                        </select>
+                    </div>
                     <div><label for="of">অফিস / প্রতিষ্ঠান</label><input id="of" placeholder="প্রতিষ্ঠানের নাম"></div>
                 </div>
             </div>
