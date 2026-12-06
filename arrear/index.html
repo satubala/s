@@ -177,7 +177,7 @@
         /* --- Single-Page A4 Print Optimization --- */
         @page {
             size: A4 portrait;
-            margin: 8mm;
+            margin: 15mm 14mm;
         }
 
         @media print {
@@ -195,8 +195,8 @@
             }
             .noprint, header, footer { display: none !important; }
             .wrap {
-                padding: 0 !important;
-                margin: 0 !important;
+                padding: 4px 6px !important;
+                margin: 0 auto !important;
                 max-width: 100% !important;
                 width: 100% !important;
             }
@@ -208,33 +208,33 @@
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
-            .hd { display: block !important; margin-bottom: 6px !important; }
+            .hd { display: block !important; margin-bottom: 8px !important; }
             .hd h2 { font-size: 13.5px !important; margin: 0 !important; color: #000 !important; }
-            #who { margin: 0 0 6px !important; font-size: 11px !important; color: #000 !important; }
+            #who { margin: 0 0 8px !important; font-size: 11px !important; color: #000 !important; }
             h2 {
                 font-size: 11.5px !important;
-                margin: 7px 0 3px !important;
+                margin: 8px 0 4px !important;
                 color: #000 !important;
                 page-break-after: avoid;
                 break-after: avoid;
             }
             .steps {
                 margin: 2px 0 !important;
-                padding-left: 16px !important;
+                padding-left: 18px !important;
                 font-size: 10.5px !important;
-                line-height: 1.25 !important;
+                line-height: 1.3 !important;
             }
             .steps li { margin: 1px 0 !important; color: #000 !important; }
             .steps li b { color: #000 !important; }
             table {
                 font-size: 10.5px !important;
-                margin-top: 2px !important;
-                line-height: 1.2 !important;
+                margin-top: 3px !important;
+                line-height: 1.25 !important;
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
             th, td {
-                padding: 3px 6px !important;
+                padding: 4px 7px !important;
                 border: 1px solid #000 !important;
                 color: #000 !important;
                 background: #fff !important;
@@ -246,21 +246,21 @@
             }
             .big {
                 font-size: 13px !important;
-                margin-top: 4px !important;
+                margin-top: 6px !important;
                 color: #000 !important;
             }
             .sign {
                 margin-top: 28px !important;
-                gap: 80px !important;
+                gap: 48px !important;
                 font-size: 10.5px !important;
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
-            .sign div { border-top: 1px solid #000 !important; color: #000 !important; padding-top: 3px !important; }
+            .sign div { border-top: 1px solid #000 !important; color: #000 !important; padding-top: 4px !important; }
             .hint {
-                margin-top: 6px !important;
+                margin-top: 8px !important;
                 font-size: 9.5px !important;
-                line-height: 1.25 !important;
+                line-height: 1.3 !important;
                 color: #222 !important;
             }
         }
