@@ -48,7 +48,7 @@
             background: var(--bg-base);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -295,6 +295,8 @@
                         </select>
                     </div>
                     <div><label for="of">অফিস / প্রতিষ্ঠান</label><input id="of" placeholder="প্রতিষ্ঠানের নাম"></div>
+                    <div><label for="gpfPage">জিপিএফ পৃষ্ঠা নং</label><input id="gpfPage" placeholder="জিপিএফ পৃষ্ঠা নম্বর"></div>
+                    <div><label for="volNo">ভলিউম নং</label><input id="volNo" placeholder="ভলিউম নম্বর"></div>
                 </div>
             </div>
 
@@ -345,7 +347,14 @@
                             <option value="40">অন্যান্য সব স্থান</option>
                         </select>
                     </div>
-                    <div><label for="hr">বাড়ি ভাড়ার হার (%) <span class="hint">পে-স্লিপের সাথে মিলিয়ে নিন</span></label><input id="hr" type="number" step="0.5" min="0" value="45"></div>
+                    <div>
+                        <label for="hr">বাড়ি ভাড়ার হার (%) <span class="hint">মূল বেতন ১৬,০০০+ হলে ৪০% (ন্যূনতম ৭,০০০/-)</span></label>
+                        <select id="hr">
+                            <option value="35">৩৫%</option>
+                            <option value="40">৪০%</option>
+                            <option value="45" selected>৪৫%</option>
+                        </select>
+                    </div>
                     <div><label for="mo">বকেয়ার মাস সংখ্যা</label><input id="mo" type="number" min="1" max="6" value="3"></div>
                 </div>
                 
@@ -440,13 +449,6 @@
             }
             NEW[11] = [25000,26300,27700,29100,30600,32200,33900,35200,37000,38800,40700,42700,44800,47000,49300,51800,54400,57100,60000,60500];
 
-            const LOC = [
-                ["ঢাকা উত্তর ও দক্ষিণ সিটি কর্পোরেশন", 55],
-                ["অন্যান্য সিটি কর্পোরেশন", 50],
-                ["বগুড়া সিটি / সাভার / কক্সবাজার পৌর এলাকা", 45],
-                ["অন্যান্য সব স্থান", 40]
-            ];
-
             function txt(T) {
                 return Object.keys(T).map(g => g + ": " + T[g].join(", ")).join("\n");
             }
@@ -492,6 +494,20 @@
                 return v % 1 !== 0
                     ? v.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                     : bn(v);
+            }
+
+            // মূল বেতন ১৬,০০০ বা তদূর্ধ্ব হলে ৪০% (ন্যূনতম ৭,০০০ টাকা), নইলে নির্বাচিত হার
+            function calcHouseRent(basic, selectedRatePct) {
+                if (basic >= 16000) {
+                    return {
+                        ratePct: 40,
+                        amount: Math.max(7000, basic * 0.40)
+                    };
+                }
+                return {
+                    ratePct: selectedRatePct,
+                    amount: basic * (selectedRatePct / 100)
+                };
             }
 
             function calc() {
@@ -551,9 +567,12 @@
 
                 $("fx").innerHTML = fxs.map(x => "<li>" + x + "</li>").join("");
 
-                const rate = (parseFloat($("hr").value) || 0) / 100;
-                const hrE = old * rate;
-                const hrD = +$("o_hr").value > 0 ? +$("o_hr").value : (dr * rate);
+                const selectedRate = parseFloat($("hr").value) || 45;
+                const hrExpectedObj = calcHouseRent(old, selectedRate);
+                const hrDrawnObj = calcHouseRent(dr, selectedRate);
+
+                const hrE = hrExpectedObj.amount;
+                const hrD = +$("o_hr").value > 0 ? +$("o_hr").value : hrDrawnObj.amount;
                 const sp = +$("o_sp").value > 0 ? +$("o_sp").value : (g <= 9 ? (dr * 0.10) : Math.max(1500, (dr * 0.15)));
 
                 const bd = instB - dr;
@@ -570,7 +589,7 @@
                 let h = `<tr><th>বিবরণ</th><th>প্রাপ্য (নতুন আদেশে)</th><th>গৃহীত (যা তুলেছেন)</th><th>সমন্বয় (প্রাপ্য − গৃহীত)</th></tr>`;
                 h += row(["মূল বেতন", bn(instB), bn(dr), neg(bd)]);
                 h += row([
-                    `বাড়ি ভাড়া (${bn(rate * 100)}%) — প্রাপ্য: ৩০ জুনের মূল বেতনে; গৃহীত: তোলা মূল বেতনে`,
+                    `বাড়ি ভাড়া (প্রাপ্য ${bn(hrExpectedObj.ratePct)}% / গৃহীত ${bn(hrDrawnObj.ratePct)}%, ১৬,০০০+ হলে ৪০% ও ন্যূনতম ৭,০০০/-)`,
                     fmtDec(hrE),
                     fmtDec(hrD),
                     negDec(hd)
@@ -591,8 +610,20 @@
                 rows += row([`সর্বমোট বকেয়া (${bn(m)} মাস)`, negDec(totalDue)], "tot") + "</table>";
                 $("mn").innerHTML = rows + `<p class="big">৳ ${totalDue < 0 ? "−" : ""}${Math.abs(totalDue).toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>`;
 
-                const n = $("nm").value, d = $("dg").value, o = $("of").value;
-                $("who").innerHTML = [n && `<b>নাম:</b> ${n}`, d && `<b>পদবি:</b> ${d}`, o && `<b>অফিস:</b> ${o}`, `<b>গ্রেড:</b> ${bn(g)}`].filter(Boolean).join(" &nbsp;|&nbsp; ");
+                const n = $("nm").value.trim();
+                const d = $("dg").value.trim();
+                const o = $("of").value.trim();
+                const gpfP = $("gpfPage").value.trim();
+                const vol = $("volNo").value.trim();
+
+                $("who").innerHTML = [
+                    n && `<b>নাম:</b> ${n}`,
+                    d && `<b>পদবি:</b> ${d}`,
+                    o && `<b>অফিস:</b> ${o}`,
+                    gpfP && `<b>জিপিএফ পৃষ্ঠা নং:</b> ${gpfP}`,
+                    vol && `<b>ভলিউম নং:</b> ${vol}`,
+                    `<b>গ্রেড:</b> ${bn(g)}`
+                ].filter(Boolean).join(" &nbsp;|&nbsp; ");
                 $("out").classList.remove("hide");
             }
 
@@ -606,8 +637,7 @@
 
             function init() {
                 if (!$("gr").value) $("gr").value = "13";
-                if (!$("lc").value) $("lc").value = "45";
-                if (!$("hr").value) $("hr").value = $("lc").value || "45";
+                if (!$("hr").value) $("hr").value = "45";
                 $("tOld").value = txt(OLD);
                 $("tNew").value = txt(NEW);
 
@@ -618,13 +648,8 @@
                     calc();
                 });
 
-                $("lc").addEventListener("change", () => {
-                    $("hr").value = $("lc").value;
-                    calc();
-                });
-
                 document.querySelectorAll("input,select").forEach(e => {
-                    if (!["gr", "lc"].includes(e.id)) {
+                    if (e.id !== "gr") {
                         e.addEventListener("input", calc);
                         e.addEventListener("change", calc);
                     }
