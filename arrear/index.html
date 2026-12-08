@@ -110,6 +110,12 @@
             font-family: inherit;
             font-size: 0.95rem;
         }
+        select:disabled {
+            background: #f0f0f0;
+            color: #444444;
+            cursor: not-allowed;
+            opacity: 1;
+        }
         input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: var(--border-dark);
@@ -145,6 +151,30 @@
             margin-bottom: 16px;
             color: var(--text-main);
             line-height: 1.5;
+        }
+
+        /* --- Header Summary Styling --- */
+        .who-box {
+            margin: 0 0 14px;
+            line-height: 1.75;
+        }
+        .who-primary {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+        .who-secondary {
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+        .write-blank {
+            display: inline-block;
+            min-width: 90px;
+            border-bottom: 1px dotted #333333;
+            padding: 0 4px;
+            line-height: 1.1;
         }
 
         /* --- Tables & Output --- */
@@ -210,7 +240,22 @@
             }
             .hd { display: block !important; margin-bottom: 8px !important; }
             .hd h2 { font-size: 13.5px !important; margin: 0 !important; color: #000 !important; }
-            #who { margin: 0 0 8px !important; font-size: 11px !important; color: #000 !important; }
+            .who-box { margin: 0 0 8px !important; line-height: 1.55 !important; }
+            .who-primary {
+                font-size: 12px !important;
+                font-weight: 700 !important;
+                color: #000 !important;
+                margin-bottom: 3px !important;
+            }
+            .who-secondary {
+                font-size: 10.5px !important;
+                font-weight: 400 !important;
+                color: #000 !important;
+            }
+            .write-blank {
+                min-width: 85px !important;
+                border-bottom: 1px solid #000 !important;
+            }
             h2 {
                 font-size: 11.5px !important;
                 margin: 8px 0 4px !important;
@@ -340,10 +385,7 @@
                     </div>
                     <div>
                         <label for="lc">কর্মস্থল (বাড়ি ভাড়ার হার)</label>
-                        <select id="lc">
-                            <option value="55">ঢাকা উত্তর ও দক্ষিণ সিটি কর্পোরেশন</option>
-                            <option value="50">অন্যান্য সিটি কর্পোরেশন</option>
-                            <option value="45">বগুড়া সিটি / সাভার / কক্সবাজার পৌর এলাকা</option>
+                        <select id="lc" disabled>
                             <option value="45" selected>অন্যান্য সব স্থান</option>
                         </select>
                     </div>
@@ -355,7 +397,13 @@
                             <option value="45" selected>৪৫%</option>
                         </select>
                     </div>
-                    <div><label for="mo">বকেয়ার মাস সংখ্যা</label><input id="mo" type="number" min="1" max="6" value="3"></div>
+                    <div>
+                        <label for="mo">বকেয়ার মাস সংখ্যা</label>
+                        <select id="mo">
+                            <option value="3" selected>৩ মাস</option>
+                            <option value="4">৪ মাস</option>
+                        </select>
+                    </div>
                 </div>
                 
                 <label class="chk"><input type="checkbox" id="inc" checked><span>১ জুলাই ২০২৬ এর মধ্যে চাকরির বয়স ন্যূনতম ৬ মাস (১টি বার্ষিক বেতনবৃদ্ধি যোগ হবে)</span></label>
@@ -372,7 +420,7 @@
 
         <div id="out" class="card hide">
             <div class="hd"><h2>জাতীয় বেতনস্কেল ২০২৬ — বকেয়া বিল বিবরণী</h2></div>
-            <p id="who" style="margin:0 0 14px; font-weight: 500;"></p>
+            <div id="who" class="who-box"></div>
             
             <h2>১. নতুন মূল বেতন নির্ধারণ</h2>
             <ol class="steps" id="fx"></ol>
@@ -402,7 +450,7 @@
 
     <footer class="noprint">
         <div class="footer-legal">
-            Platform architecture & code design &copy; <b>Satu</b>
+            &copy; <b>Satu</b>
         </div>
     </footer>
 
@@ -496,7 +544,6 @@
                     : bn(v);
             }
 
-            // মূল বেতন ১৬,০০০ বা তদূর্ধ্ব হলে ৪০% (ন্যূনতম ৭,০০০ টাকা), নইলে নির্বাচিত হার
             function calcHouseRent(basic, selectedRatePct) {
                 if (basic >= 16000) {
                     return {
@@ -578,16 +625,15 @@
                 const bd = instB - dr;
                 const hd = hrE - hrD;
                 const mon = bd + hd - sp;
-                const m = Math.max(1, Math.min(6, +$("mo").value || 3));
+                const m = +$("mo").value === 4 ? 4 : 3;
                 const names = ["জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 
-                const neg = v => v < 0 ? `<span class="neg">−${bn(-v)}</span>` : bn(v);
                 const negDec = v => v < 0
                     ? `<span class="neg">−${Math.abs(v).toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`
                     : v.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
                 let h = `<tr><th>বিবরণ</th><th>প্রাপ্য (নতুন আদেশে)</th><th>গৃহীত (যা তুলেছেন)</th><th>সমন্বয় (প্রাপ্য − গৃহীত)</th></tr>`;
-                h += row(["মূল বেতন", bn(instB), bn(dr), neg(bd)]);
+                h += row(["মূল বেতন", bn(instB), bn(dr), negDec(bd)]);
                 h += row([
                     `বাড়ি ভাড়া (প্রাপ্য ${bn(hrExpectedObj.ratePct)}% / গৃহীত ${bn(hrDrawnObj.ratePct)}%, ১৬,০০০+ হলে ৪০% ও ন্যূনতম ৭,০০০/-)`,
                     fmtDec(hrE),
@@ -616,14 +662,22 @@
                 const gpfP = $("gpfPage").value.trim();
                 const vol = $("volNo").value.trim();
 
-                $("who").innerHTML = [
+                const line1 = [
                     n && `<b>নাম:</b> ${n}`,
                     d && `<b>পদবি:</b> ${d}`,
-                    o && `<b>অফিস:</b> ${o}`,
-                    gpfP && `<b>জিপিএফ পৃষ্ঠা নং:</b> ${gpfP}`,
-                    vol && `<b>ভলিউম নং:</b> ${vol}`,
-                    `<b>গ্রেড:</b> ${bn(g)}`
+                    o && `<b>প্রতিষ্ঠান:</b> ${o}`
                 ].filter(Boolean).join(" &nbsp;|&nbsp; ");
+
+                const line2 = [
+                    `<b>সার্ভিস বুক পৃষ্ঠা নং:</b> ${gpfP || '<span class="write-blank"></span>'}`,
+                    `<b>ভলিউম নং:</b> ${vol || '<span class="write-blank"></span>'}`,
+                    `<b>গ্রেড:</b> ${bn(g)}`
+                ].join(" &nbsp;|&nbsp; ");
+
+                $("who").innerHTML =
+                    (line1 ? `<div class="who-primary">${line1}</div>` : "") +
+                    `<div class="who-secondary">${line2}</div>`;
+
                 $("out").classList.remove("hide");
             }
 
@@ -638,6 +692,9 @@
             function init() {
                 if (!$("gr").value) $("gr").value = "13";
                 if (!$("hr").value) $("hr").value = "45";
+                $("lc").value = "45";
+                if (!["3", "4"].includes($("mo").value)) $("mo").value = "3";
+
                 $("tOld").value = txt(OLD);
                 $("tNew").value = txt(NEW);
 
