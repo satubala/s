@@ -8,7 +8,7 @@
     <meta name="author" content="SATU (satu.pro.bd)">
     <meta name="copyright" content="Copyright © 2026 SATU. All Rights Reserved. Unlawful copying, scraping, or redistribution is strictly prohibited.">
     <meta name="designer" content="SATU Engineering Team">
-    <title>বকেয়া বেতন (এরিয়ার বিল) ক্যালকুলেটর ২০২৬</title>
+    <title>বকেয়া বেতন</title>
     <meta name="description" content="নতুন পে স্কেল ২০২৬ অনুযায়ী সরকারি চাকরিজীবীদের বকেয়া বেতন বা এরিয়ার বিল সহজেই হিসাব করুন।">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://satu.pro.bd/salary/arrear">
@@ -188,8 +188,14 @@
         .neg { color: #000000; font-weight: 700; }
         .big { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-top: 10px; }
         .steps { list-style: none; margin: 4px 0; padding-left: 0; }
-        .steps li { margin: 3px 0; color: var(--text-dim); }
-        .steps li b { color: var(--text-main); }
+        .steps li { margin: 4px 0; color: var(--text-dim); }
+        .steps li b,
+        .steps li strong,
+        .steps li .amt-bold {
+            color: #000000;
+            font-weight: 700;
+            -webkit-text-stroke: 0.35px #000000;
+        }
         .sub-no { color: var(--text-main); font-weight: 600; margin-right: 4px; }
 
         textarea { font-family: monospace; font-size: 0.8rem; min-height: 180px; resize: vertical; }
@@ -272,7 +278,13 @@
                 line-height: 1.3 !important;
             }
             .steps li { margin: 1px 0 !important; color: #000 !important; }
-            .steps li b { color: #000 !important; }
+            .steps li b,
+            .steps li strong,
+            .steps li .amt-bold {
+                color: #000 !important;
+                font-weight: 700 !important;
+                -webkit-text-stroke: 0.3px #000 !important;
+            }
             .sub-no { color: #000 !important; }
             table {
                 font-size: 10.5px !important;
@@ -461,7 +473,8 @@
         (function () {
             const $ = id => document.getElementById(id);
             const bn = n => (+n.toFixed(2)).toLocaleString('bn-BD');
-            const DEFAULT_TITLE = "বকেয়া বেতন (এরিয়ার বিল) ক্যালকুলেটর ২০২৬";
+            const boldAmt = valStr => `<strong class="amt-bold">${valStr}</strong>`;
+            const DEFAULT_TITLE = "বকেয়া বেতন";
             const OS = {
                 1:[78000,78000], 2:[66000,76490], 3:[56500,74400], 4:[50000,71200],
                 5:[43000,69850], 6:[35500,67010], 7:[29000,63410], 8:[23000,55000],
@@ -584,25 +597,25 @@
 
                 if (+$("o_new").value > 0) {
                     full = +$("o_new").value;
-                    fxs.push(`নতুন স্কেলে নির্ধারিত পূর্ণ মূল বেতন (হাতে দেওয়া অঙ্ক): <b>৳${bn(full)}</b>`);
+                    fxs.push(`নতুন স্কেলে নির্ধারিত পূর্ণ মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(full))}`);
                 } else if (g === 1) {
                     full = ns[0];
-                    fxs.push(`১ম গ্রেডের নির্ধারিত বেতন: <b>৳${bn(full)}</b>`);
+                    fxs.push(`১ম গ্রেডের নির্ধারিত বেতন: ${boldAmt("৳" + bn(full))}`);
                 } else {
                     const diff = old - os;
                     const t = ns[0] + diff;
                     let i = ns.findIndex(x => x >= t);
                     if (i < 0) i = ns.length - 1;
-                    fxs.push(`বর্তমান বেতন − পুরাতন প্রারম্ভিক ধাপ = ${bn(old)} − ${bn(os)} = <b>${bn(diff)}</b>`);
-                    fxs.push(`নতুন প্রারম্ভিক ধাপ + পার্থক্য = ${bn(ns[0])} + ${bn(diff)} = <b>${bn(t)}</b>`);
-                    fxs.push(ns[i] === t ? `সমান ধাপ আছে: ৳${bn(ns[i])}` : `সমান ধাপ নেই, পরবর্তী উচ্চতর ধাপ: <b>৳${bn(ns[i])}</b>`);
+                    fxs.push(`বর্তমান বেতন − পুরাতন প্রারম্ভিক ধাপ = ${bn(old)} − ${bn(os)} = ${boldAmt(bn(diff))}`);
+                    fxs.push(`নতুন প্রারম্ভিক ধাপ + পার্থক্য = ${bn(ns[0])} + ${bn(diff)} = ${boldAmt(bn(t))}`);
+                    fxs.push(ns[i] === t ? `সমান ধাপ আছে: ${boldAmt("৳" + bn(ns[i]))}` : `সমান ধাপ নেই, পরবর্তী উচ্চতর ধাপ: ${boldAmt("৳" + bn(ns[i]))}`);
                     eq = ns[i];
                     if (oldInc && i < ns.length - 1) i++;
                     full = ns[i];
                     incv = full - eq;
                     fxs.push(oldInc
-                        ? `১ জুলাই ২০২৬-এর বার্ষিক বেতনবৃদ্ধিসহ পূর্ণ নতুন মূল বেতন: <b>৳${bn(full)}</b>`
-                        : `বার্ষিক বেতনবৃদ্ধি যোগ হয়নি। পূর্ণ নতুন মূল বেতন: <b>৳${bn(full)}</b>`);
+                        ? `১ জুলাই ২০২৬-এর বার্ষিক বেতনবৃদ্ধিসহ পূর্ণ নতুন মূল বেতন: ${boldAmt("৳" + bn(full))}`
+                        : `বার্ষিক বেতনবৃদ্ধি যোগ হয়নি। পূর্ণ নতুন মূল বেতন: ${boldAmt("৳" + bn(full))}`);
                 }
 
                 const pct = g <= 9 ? 0.4 : 0.5;
@@ -611,16 +624,16 @@
 
                 if (+$("o_inst").value > 0) {
                     instB = +$("o_inst").value;
-                    fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): <b>৳${bn(instB)}</b>`);
+                    fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(instB))}`);
                 } else if (eq !== null) {
-                    fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(eq)} − ${bn(old)} = ${bn(eq - old)}; ${bn(pct * 100)}% = ${bn(part1)}; প্রাপ্য বেতন = ${bn(old)} + ${bn(part1)} = ${bn(old + part1)}; ইনক্রিমেন্টসহ (জুলাই–ডিসেম্বর ২০২৬): + ${bn(incv)} = <b>৳${bn(instB)}</b>`);
+                    fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(eq)} − ${bn(old)} = ${bn(eq - old)}; ${bn(pct * 100)}% = ${bn(part1)}; প্রাপ্য বেতন = ${bn(old)} + ${bn(part1)} = ${bn(old + part1)}; ইনক্রিমেন্টসহ (জুলাই–ডিসেম্বর ২০২৬): + ${bn(incv)} = ${boldAmt("৳" + bn(instB))}`);
                 } else {
-                    fxs.push(`প্রথম ধাপ (জুলাই–ডিসেম্বর ২০২৬): বৃদ্ধির ${bn(pct * 100)}% = ${bn(old)} + ${bn(pct * 100)}% × (${bn(full)} − ${bn(old)}) = <b>৳${bn(instB)}</b>`);
+                    fxs.push(`প্রথম ধাপ (জুলাই–ডিসেম্বর ২০২৬): বৃদ্ধির ${bn(pct * 100)}% = ${bn(old)} + ${bn(pct * 100)}% × (${bn(full)} − ${bn(old)}) = ${boldAmt("৳" + bn(instB))}`);
                 }
 
                 if (eq !== null) {
                     const p2 = +((eq - old) * (g <= 9 ? 0.3 : 0.25)).toFixed(2);
-                    fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g <= 9 ? 30 : 25)}% (${bn(p2)}) যোগে ৳${bn(instB + p2)}; ১ জুলাই ২০২৭: পূর্ণ ৳${bn(full)}`);
+                    fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g <= 9 ? 30 : 25)}% (${bn(p2)}) যোগে ${boldAmt("৳" + bn(instB + p2))}; ১ জুলাই ২০২৭: পূর্ণ ${boldAmt("৳" + bn(full))}`);
                 }
 
                 $("fx").innerHTML = fxs
