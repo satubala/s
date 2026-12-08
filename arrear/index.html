@@ -7,7 +7,7 @@
     <!-- Smart Hidden Metadata for Scrapers & Search Crawlers -->
     <meta name="author" content="SATU (satu.pro.bd)">
     <meta name="copyright" content="Copyright © 2026 SATU. All Rights Reserved. Unlawful copying, scraping, or redistribution is strictly prohibited.">
-    <meta name="designer" content="SATU">
+    <meta name="designer" content="SATU Engineering Team">
     <title>বকেয়া বেতন</title>
     <meta name="description" content="নতুন পে স্কেল ২০২৬ অনুযায়ী সরকারি চাকরিজীবীদের বকেয়া বেতন বা এরিয়ার বিল সহজেই হিসাব করুন।">
     <meta name="robots" content="index, follow">
@@ -185,7 +185,8 @@
         th { background: var(--table-head-bg); color: var(--text-main); font-weight: 700; }
         tr.tot td { font-weight: 700; background: var(--table-tot-bg); color: var(--text-main); }
         
-        .neg { color: #000000; font-weight: 700; }
+        .neg { color: #000000; font-weight: 400; }
+        .mon-bold { color: #000000; font-weight: 700; }
         .big { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-top: 10px; }
         .steps { list-style: none; margin: 4px 0; padding-left: 0; }
         .steps li { margin: 4px 0; color: var(--text-dim); }
@@ -405,7 +406,7 @@
                         </select>
                     </div>
                     <div>
-                        <label for="hr">বাড়ি ভাড়ার হার (%) <span class="hint">মূল বেতন ১৬,০০০+ হলে ৪০%</span></label>
+                        <label for="hr">বাড়ি ভাড়ার হার (%) <span class="hint">মূল বেতন ১৬,০০০+ হলে ৪০% (ন্যূনতম ৭,০০০/-)</span></label>
                         <select id="hr">
                             <option value="35">৩৫%</option>
                             <option value="40">৪০%</option>
@@ -465,7 +466,7 @@
 
     <footer class="noprint">
         <div class="footer-legal">
-            &copy; <b>Satu</b>
+            Platform architecture & code design &copy; <b>Satu</b>
         </div>
     </footer>
 
@@ -654,32 +655,35 @@
                 const m = +$("mo").value === 4 ? 4 : 3;
                 const names = ["জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 
-                const negDec = v => v < 0
-                    ? `<span class="neg">−${Math.abs(v).toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`
-                    : v.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const adjDec = (v, isMonthlyTotal = false) => {
+                    const cls = isMonthlyTotal ? "mon-bold" : "neg";
+                    return v < 0
+                        ? `<span class="${cls}">−${Math.abs(v).toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`
+                        : `<span class="${cls}">${v.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
+                };
 
                 let h = `<tr><th>বিবরণ</th><th>প্রাপ্য (নতুন আদেশে)</th><th>গৃহীত (যা তুলেছেন)</th><th>সমন্বয় (প্রাপ্য − গৃহীত)</th></tr>`;
-                h += row(["মূল বেতন", bn(instB), bn(dr), negDec(bd)]);
+                h += row(["মূল বেতন", bn(instB), bn(dr), adjDec(bd)]);
                 h += row([
                     `বাড়ি ভাড়া (প্রাপ্য ${bn(hrExpectedObj.ratePct)}% / গৃহীত ${bn(hrDrawnObj.ratePct)}%, ১৬,০০০+ হলে ৪০% ও ন্যূনতম ৭,০০০/-)`,
                     fmtDec(hrE),
                     fmtDec(hrD),
-                    negDec(hd)
+                    adjDec(hd)
                 ]);
                 h += row([
                     `বিশেষ সুবিধা (${g <= 9 ? "১০%" : "১৫%"}) — ১ জুলাই ২০২৬ থেকে বিলুপ্ত`,
                     "০",
                     fmtDec(sp),
-                    negDec(-sp)
+                    adjDec(-sp)
                 ]);
-                h += row(["মাসিক বকেয়া", "", "", negDec(mon)], "tot");
+                h += row(["মাসিক বকেয়া", "", "", adjDec(mon, true)], "tot");
                 $("tb").innerHTML = h;
 
                 let rows = `<table><tr><th>মাস</th><th>মাসিক বকেয়া</th></tr>`;
-                for (let i = 0; i < m; i++) rows += row([names[i] + " ২০২৬", negDec(mon)]);
+                for (let i = 0; i < m; i++) rows += row([names[i] + " ২০২৬", adjDec(mon)]);
 
                 const totalDue = mon * m;
-                rows += row([`সর্বমোট বকেয়া (${bn(m)} মাস)`, negDec(totalDue)], "tot") + "</table>";
+                rows += row([`সর্বমোট বকেয়া (${bn(m)} মাস)`, adjDec(totalDue)], "tot") + "</table>";
                 $("mn").innerHTML = rows + `<p class="big">৳ ${totalDue < 0 ? "−" : ""}${Math.abs(totalDue).toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>`;
 
                 const n = $("nm").value.trim();
