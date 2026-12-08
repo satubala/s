@@ -187,9 +187,10 @@
         
         .neg { color: #000000; font-weight: 700; }
         .big { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-top: 10px; }
-        .steps { margin: 4px 0; padding-left: 20px; }
+        .steps { list-style: none; margin: 4px 0; padding-left: 0; }
         .steps li { margin: 3px 0; color: var(--text-dim); }
         .steps li b { color: var(--text-main); }
+        .sub-no { color: var(--text-main); font-weight: 600; margin-right: 4px; }
 
         textarea { font-family: monospace; font-size: 0.8rem; min-height: 180px; resize: vertical; }
         
@@ -264,13 +265,15 @@
                 break-after: avoid;
             }
             .steps {
+                list-style: none !important;
                 margin: 2px 0 !important;
-                padding-left: 18px !important;
+                padding-left: 0 !important;
                 font-size: 10.5px !important;
                 line-height: 1.3 !important;
             }
             .steps li { margin: 1px 0 !important; color: #000 !important; }
             .steps li b { color: #000 !important; }
+            .sub-no { color: #000 !important; }
             table {
                 font-size: 10.5px !important;
                 margin-top: 3px !important;
@@ -450,7 +453,7 @@
 
     <footer class="noprint">
         <div class="footer-legal">
-            &copy; <b>Satu</b>
+            Platform architecture & code design &copy; <b>Satu</b>
         </div>
     </footer>
 
@@ -612,7 +615,9 @@
                     fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g <= 9 ? 30 : 25)}% (${bn(p2)}) যোগে ৳${bn(instB + p2)}; ১ জুলাই ২০২৭: পূর্ণ ৳${bn(full)}`);
                 }
 
-                $("fx").innerHTML = fxs.map(x => "<li>" + x + "</li>").join("");
+                $("fx").innerHTML = fxs
+                    .map((x, idx) => `<li><span class="sub-no">১.${(idx + 1).toLocaleString('bn-BD')}</span> ${x}</li>`)
+                    .join("");
 
                 const selectedRate = parseFloat($("hr").value) || 45;
                 const hrExpectedObj = calcHouseRent(old, selectedRate);
