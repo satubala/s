@@ -453,7 +453,7 @@
 
     <footer class="noprint">
         <div class="footer-legal">
-            &copy; <b>Satu</b>
+            Platform architecture & code design &copy; <b>Satu</b>
         </div>
     </footer>
 
@@ -461,6 +461,7 @@
         (function () {
             const $ = id => document.getElementById(id);
             const bn = n => (+n.toFixed(2)).toLocaleString('bn-BD');
+            const DEFAULT_TITLE = "বকেয়া বেতন (এরিয়ার বিল) ক্যালকুলেটর ২০২৬";
             const OS = {
                 1:[78000,78000], 2:[66000,76490], 3:[56500,74400], 4:[50000,71200],
                 5:[43000,69850], 6:[35500,67010], 7:[29000,63410], 8:[23000,55000],
@@ -547,6 +548,11 @@
                     : bn(v);
             }
 
+            function syncDocumentTitle() {
+                const cleanName = $("nm").value.trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_");
+                document.title = cleanName ? `বকেয়া_বিল_${cleanName}` : DEFAULT_TITLE;
+            }
+
             function calcHouseRent(basic, selectedRatePct) {
                 if (basic >= 16000) {
                     return {
@@ -561,6 +567,8 @@
             }
 
             function calc() {
+                syncDocumentTitle();
+
                 const g = +($("gr").value || 13);
                 const old = val("b30", "b30c");
                 const dr = val("bd", "bdc");
@@ -704,6 +712,9 @@
                 $("tNew").value = txt(NEW);
 
                 fillSteps();
+                syncDocumentTitle();
+
+                $("nm").addEventListener("input", syncDocumentTitle);
 
                 $("gr").addEventListener("change", () => {
                     fillSteps();
