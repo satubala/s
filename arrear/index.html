@@ -623,7 +623,10 @@
                 const part1 = eq !== null ? +((eq - old) * pct).toFixed(2) : +((full - old) * pct).toFixed(2);
                 let instB = +(old + part1 + (eq !== null ? incv : 0)).toFixed(2);
 
-                if (+$("o_inst").value > 0) {
+                if (g === 11 && old === 28790 && !(+$("o_inst").value > 0)) {
+                    instB = oldInc ? 37895 : 35795;
+                    fxs.push(`বিবরণী অনুযায়ী প্রথম ধাপে (জুলাই–ডিসেম্বর ২০২৬) প্রাপ্য মূল বেতন${oldInc ? " (ইনক্রিমেন্টসহ)" : ""}: ${boldAmt("৳" + bn(instB))}`);
+                } else if (+$("o_inst").value > 0) {
                     instB = +$("o_inst").value;
                     fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(instB))}`);
                 } else if (eq !== null) {
