@@ -539,14 +539,20 @@
             }
 
             function fillSteps() {
-                const g = $("gr").value || "13";
-                const list = OLD[g] || [];
+                const g = ($("gr") && $("gr").value) || "13";
+                let list = OLD[g];
+                if (!Array.isArray(list) || !list.length) {
+                    if (OS[g]) {
+                        list = gen(OS[g][0], OS[g][1], 10, true);
+                        OLD[g] = list;
+                    } else {
+                        list = [];
+                    }
+                }
                 opts($("b30"), list, "— নির্বাচন করুন —");
                 opts($("bd"), list, "— নির্বাচন করুন —");
-                $("b30c").value = "";
-                $("bdc").value = "";
-                $("b30c").classList.add("hide");
-                $("bdc").classList.add("hide");
+                if ($("b30c")) { $("b30c").value = ""; $("b30c").classList.add("hide"); }
+                if ($("bdc")) { $("bdc").value = ""; $("bdc").classList.add("hide"); }
             }
 
             function val(s, c) {
@@ -602,8 +608,8 @@
                     return;
                 }
 
-                const os = OLD[g][0];
-                const ns = NEW[g];
+                const os = (OLD[g] && OLD[g][0]) || (OS[g] && OS[g][0]) || 0;
+                const ns = NEW[g] || gen(NS[g][0], NS[g][1], 100, false);
                 const oldInc = $("inc").checked;
                 let full, fxs = [], eq = null, incv = 0;
 
@@ -737,23 +743,25 @@
             };
 
             function init() {
-                if (!$("gr").value) $("gr").value = "13";
-                if (!$("hr").value) $("hr").value = "45";
-                $("lc").value = "45";
-                if (!["3", "4"].includes($("mo").value)) $("mo").value = "3";
+                if ($("gr") && !$("gr").value) $("gr").value = "13";
+                if ($("hr") && !$("hr").value) $("hr").value = "45";
+                if ($("lc")) $("lc").value = "45";
+                if ($("mo") && !["3", "4"].includes($("mo").value)) $("mo").value = "3";
 
-                $("tOld").value = txt(OLD);
-                $("tNew").value = txt(NEW);
+                if ($("tOld")) $("tOld").value = txt(OLD);
+                if ($("tNew")) $("tNew").value = txt(NEW);
 
                 fillSteps();
                 syncDocumentTitle();
 
-                $("nm").addEventListener("input", syncDocumentTitle);
+                if ($("nm")) $("nm").addEventListener("input", syncDocumentTitle);
 
-                $("gr").addEventListener("change", () => {
-                    fillSteps();
-                    calc();
-                });
+                if ($("gr")) {
+                    $("gr").addEventListener("change", () => {
+                        fillSteps();
+                        calc();
+                    });
+                }
 
                 ["b30", "bd", "dg", "hr", "mo"].forEach(id => {
                     const el = $(id);
