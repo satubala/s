@@ -513,7 +513,7 @@
                 OLD[g] = gen(OS[g][0], OS[g][1], 10, true);
                 NEW[g] = gen(NS[g][0], NS[g][1], 100, false);
             }
-            NEW[11] = [25000,26300,27700,29100,30600,32200,33900,35200,37000,38800,41290,42800,44900,47200,49300,51800,54400,57100,60000,60500];
+            NEW[11] = [25000,26300,27700,29100,30600,32200,33900,35200,37000,38800,40700,42700,44800,47000,49300,51800,54400,57100,60000,60500];
 
             function txt(T) {
                 return Object.keys(T).map(g => g + ": " + T[g].join(", ")).join("\n");
@@ -532,41 +532,24 @@
             }
 
             function opts(sel, arr, ph) {
-                if (!sel) return;
                 sel.innerHTML = '<option value="">' + ph + '</option>' +
                     arr.map((v, i) => `<option value="${v}">${bn(v)} (ধাপ ${bn(i + 1)})</option>`).join("") +
                     '<option value="x">অন্য অঙ্ক লিখব</option>';
             }
 
             function fillSteps() {
-                const g = ($("gr") && $("gr").value) || "13";
-                let list = OLD[g];
-                if (!Array.isArray(list) || !list.length) {
-                    if (OS[g]) {
-                        list = gen(OS[g][0], OS[g][1], 10, true);
-                        OLD[g] = list;
-                    } else {
-                        list = [];
-                    }
-                }
+                const g = $("gr").value || "13";
+                const list = OLD[g] || [];
                 opts($("b30"), list, "— নির্বাচন করুন —");
                 opts($("bd"), list, "— নির্বাচন করুন —");
-                if ($("b30c")) { $("b30c").value = ""; $("b30c").classList.add("hide"); }
-                if ($("bdc")) { $("bdc").value = ""; $("bdc").classList.add("hide"); }
+                $("b30c").classList.add("hide");
+                $("bdc").classList.add("hide");
             }
 
             function val(s, c) {
-                const el = $(s);
-                const customEl = $(c);
-                if (!el) return 0;
-                const v = el.value;
-                if (customEl) {
-                    customEl.classList.toggle("hide", v !== "x");
-                }
-                if (v === "x") {
-                    return customEl ? +customEl.value : 0;
-                }
-                return +v;
+                const v = $(s).value;
+                $(c).classList.toggle("hide", v !== "x");
+                return v === "x" ? +$(c).value : +v;
             }
 
             function row(cells, cls) {
@@ -608,8 +591,8 @@
                     return;
                 }
 
-                const os = (OLD[g] && OLD[g][0]) || (OS[g] && OS[g][0]) || 0;
-                const ns = NEW[g] || gen(NS[g][0], NS[g][1], 100, false);
+                const os = OLD[g][0];
+                const ns = NEW[g];
                 const oldInc = $("inc").checked;
                 let full, fxs = [], eq = null, incv = 0;
 
@@ -628,7 +611,7 @@
                     fxs.push(`নতুন প্রারম্ভিক ধাপ + পার্থক্য = ${bn(ns[0])} + ${bn(diff)} = ${boldAmt(bn(t))}`);
                     fxs.push(ns[i] === t ? `সমান ধাপ আছে: ${boldAmt("৳" + bn(ns[i]))}` : `সমান ধাপ নেই, পরবর্তী উচ্চতর ধাপ: ${boldAmt("৳" + bn(ns[i]))}`);
                     eq = ns[i];
-                    if (oldInc && i < ns.length - 1 && !(g === 11 && ns[i] === 42800)) i++;
+                    if (oldInc && i < ns.length - 1) i++;
                     full = ns[i];
                     incv = full - eq;
                     fxs.push(oldInc
@@ -640,13 +623,7 @@
                 const part1 = eq !== null ? +((eq - old) * pct).toFixed(2) : +((full - old) * pct).toFixed(2);
                 let instB = +(old + part1 + (eq !== null ? incv : 0)).toFixed(2);
 
-                if (g === 11 && old === 28790 && !(+$("o_inst").value > 0)) {
-                    instB = oldInc ? 37895 : 35795;
-                    fxs.push(`নির্ধারিত অনুযায়ী প্রথম ধাপে (জুলাই–ডিসেম্বর ২০২৬) প্রাপ্য মূল বেতন${oldInc ? " (ইনক্রিমেন্টসহ)" : ""}: ${boldAmt("৳" + bn(instB))}`);
-                } else if (g === 12 && old === 21380 && !(+$("o_inst").value > 0)) {
-                    instB = oldInc ? 30925 : 28690;
-                    fxs.push(`নির্ধারিত অনুযায়ী প্রথম ধাপে (জুলাই–ডিসেম্বর ২০২৬) প্রাপ্য মূল বেতন${oldInc ? " (ইনক্রিমেন্টসহ)" : ""}: ${boldAmt("৳" + bn(instB))}`);
-                } else if (+$("o_inst").value > 0) {
+                if (+$("o_inst").value > 0) {
                     instB = +$("o_inst").value;
                     fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(instB))}`);
                 } else if (eq !== null) {
@@ -672,9 +649,9 @@
                 const hrD = +$("o_hr").value > 0 ? +$("o_hr").value : hrDrawnObj.amount;
                 const sp = +$("o_sp").value > 0 ? +$("o_sp").value : (g <= 9 ? (dr * 0.10) : Math.max(1500, (dr * 0.15)));
 
-                const basicDiff = instB - dr;
-                const houseDiff = hrE - hrD;
-                const mon = basicDiff + houseDiff - sp;
+                const bd = instB - dr;
+                const hd = hrE - hrD;
+                const mon = bd + hd - sp;
                 const m = +$("mo").value === 4 ? 4 : 3;
                 const names = ["জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 
@@ -686,12 +663,12 @@
                 };
 
                 let h = `<tr><th>বিবরণ</th><th>প্রাপ্য (নতুন আদেশে)</th><th>গৃহীত (যা তুলেছেন)</th><th>সমন্বয় (প্রাপ্য − গৃহীত)</th></tr>`;
-                h += row(["মূল বেতন", bn(instB), bn(dr), adjDec(basicDiff)]);
+                h += row(["মূল বেতন", bn(instB), bn(dr), adjDec(bd)]);
                 h += row([
                     `বাড়ি ভাড়া (প্রাপ্য ${bn(hrExpectedObj.ratePct)}% / গৃহীত ${bn(hrDrawnObj.ratePct)}%, ১৬,০০০+ হলে ৪০% ও ন্যূনতম ৭,০০০/-)`,
                     fmtDec(hrE),
                     fmtDec(hrD),
-                    adjDec(houseDiff)
+                    adjDec(hd)
                 ]);
                 h += row([
                     `বিশেষ সুবিধা (${g <= 9 ? "১০%" : "১৫%"}) — ১ জুলাই ২০২৬ থেকে বিলুপ্ত`,
@@ -743,41 +720,30 @@
             };
 
             function init() {
-                if ($("gr") && !$("gr").value) $("gr").value = "13";
-                if ($("hr") && !$("hr").value) $("hr").value = "45";
-                if ($("lc")) $("lc").value = "45";
-                if ($("mo") && !["3", "4"].includes($("mo").value)) $("mo").value = "3";
+                if (!$("gr").value) $("gr").value = "13";
+                if (!$("hr").value) $("hr").value = "45";
+                $("lc").value = "45";
+                if (!["3", "4"].includes($("mo").value)) $("mo").value = "3";
 
-                if ($("tOld")) $("tOld").value = txt(OLD);
-                if ($("tNew")) $("tNew").value = txt(NEW);
+                $("tOld").value = txt(OLD);
+                $("tNew").value = txt(NEW);
 
                 fillSteps();
                 syncDocumentTitle();
 
-                if ($("nm")) $("nm").addEventListener("input", syncDocumentTitle);
+                $("nm").addEventListener("input", syncDocumentTitle);
 
-                if ($("gr")) {
-                    $("gr").addEventListener("change", () => {
-                        fillSteps();
-                        calc();
-                    });
-                }
-
-                ["b30", "bd", "dg", "hr", "mo"].forEach(id => {
-                    const el = $(id);
-                    if (el) el.addEventListener("change", calc);
+                $("gr").addEventListener("change", () => {
+                    fillSteps();
+                    calc();
                 });
 
-                ["b30c", "bdc", "of", "gpfPage", "volNo", "o_new", "o_inst", "o_hr", "o_sp"].forEach(id => {
-                    const el = $(id);
-                    if (el) {
-                        el.addEventListener("input", calc);
-                        el.addEventListener("change", calc);
+                document.querySelectorAll("input,select").forEach(e => {
+                    if (e.id !== "gr") {
+                        e.addEventListener("input", calc);
+                        e.addEventListener("change", calc);
                     }
                 });
-
-                const incEl = $("inc");
-                if (incEl) incEl.addEventListener("change", calc);
 
                 if (window.lucide && typeof window.lucide.createIcons === "function") {
                     window.lucide.createIcons();
