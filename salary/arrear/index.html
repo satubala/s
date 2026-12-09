@@ -460,3 +460,315 @@
             <p class="hint" style="margin:8px 0;">প্রতি লাইনে একটি গ্রেড: <code>গ্রেড: ধাপ১, ধাপ২, …</code> (ইংরেজি সংখ্যায়)। সংশোধন করে “প্রয়োগ করুন” চাপুন।</p>
             <label for="tOld">২০১৫ স্কেল</label><textarea id="tOld"></textarea>
             <label for="tNew" style="margin-top:10px">২০২৬ স্কেল</label><textarea id="tNew"></textarea>
+            <p style="margin-top:12px"><button type="button" class="sec" onclick="applyT()">প্রয়োগ করুন</button></p>
+        </details>
+    </div>
+
+    <footer class="noprint">
+        <div class="footer-legal">
+            Platform architecture & code design &copy; <b>Satu</b>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const $ = id => document.getElementById(id);
+            const bn = n => (+n.toFixed(2)).toLocaleString('bn-BD');
+            const boldAmt = valStr => `<strong class="amt-bold">${valStr}</strong>`;
+            const DEFAULT_TITLE = "বকেয়া বেতন";
+            const OS = {
+                1:[78000,78000], 2:[66000,76490], 3:[56500,74400], 4:[50000,71200],
+                5:[43000,69850], 6:[35500,67010], 7:[29000,63410], 8:[23000,55000],
+                9:[22000,53060], 10:[16000,38640], 11:[12500,30230], 12:[11300,27300],
+                13:[11000,26590], 14:[10200,24680], 15:[9700,23490], 16:[9300,22490],
+                17:[8800,21310], 18:[8600,20570], 19:[8500,20010], 20:[8250,19030]
+            };
+            const NS = {
+                1:[156000,156000], 2:[132000,153000], 3:[113000,148800], 4:[100000,136300],
+                5:[86000,139700], 6:[71000,134600], 7:[58000,120600], 8:[46000,95700],
+                9:[44000,91500], 10:[32000,73400], 11:[25000,60500], 12:[24300,58700],
+                13:[24000,58000], 14:[23500,56800], 15:[21900,55200], 16:[21900,52800],
+                17:[21000,50900], 18:[21000,50900], 19:[20500,48400], 20:[20000,48800]
+            };
+
+            function gen(s, m, r, up) {
+                const a = [s];
+                let v = s, k = 0;
+                while (v < m) {
+                    k++;
+                    const x = +((up ? v * 1.05 : s * Math.pow(1.05, k)) / r).toFixed(6);
+                    let n = Math.ceil(x) * r;
+                    if (n >= m) {
+                        if (m > v) a.push(m);
+                        break;
+                    }
+                    a.push(n);
+                    v = n;
+                }
+                return a;
+            }
+
+            let OLD = {}, NEW = {};
+            for (const g in OS) {
+                OLD[g] = gen(OS[g][0], OS[g][1], 10, true);
+                NEW[g] = gen(NS[g][0], NS[g][1], 100, false);
+            }
+            NEW[11] = [25000,26300,27700,29100,30600,32200,33900,35200,37000,38800,41290,42800,44900,47200,49300,51800,54400,57100,60000,60500];
+
+            function txt(T) {
+                return Object.keys(T).map(g => g + ": " + T[g].join(", ")).join("\n");
+            }
+
+            function parse(s) {
+                const o = {};
+                s.split("\n").forEach(l => {
+                    const m = l.split(":");
+                    if (m.length === 2) {
+                        const a = m[1].split(",").map(x => +x.trim()).filter(x => x > 0);
+                        if (a.length) o[+m[0].trim()] = a;
+                    }
+                });
+                return o;
+            }
+
+            function opts(sel, arr, ph) {
+                if (!sel) return;
+                sel.innerHTML = '<option value="">' + ph + '</option>' +
+                    arr.map((v, i) => `<option value="${v}">${bn(v)} (ধাপ ${bn(i + 1)})</option>`).join("") +
+                    '<option value="x">অন্য অঙ্ক লিখব</option>';
+            }
+
+            function fillSteps() {
+                const g = $("gr").value || "13";
+                const list = OLD[g] || [];
+                opts($("b30"), list, "— নির্বাচন করুন —");
+                opts($("bd"), list, "— নির্বাচন করুন —");
+                $("b30c").value = "";
+                $("bdc").value = "";
+                $("b30c").classList.add("hide");
+                $("bdc").classList.add("hide");
+            }
+
+            function val(s, c) {
+                const v = $(s).value;
+                $(c).classList.toggle("hide", v !== "x");
+                return v === "x" ? +$(c).value : +v;
+            }
+
+            function row(cells, cls) {
+                return `<tr class="${cls || ""}">${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
+            }
+
+            function fmtDec(v) {
+                return v % 1 !== 0
+                    ? v.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                    : bn(v);
+            }
+
+            function syncDocumentTitle() {
+                const cleanName = $("nm").value.trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_");
+                document.title = cleanName ? `বকেয়া_বিল_${cleanName}` : DEFAULT_TITLE;
+            }
+
+            function calcHouseRent(basic, selectedRatePct) {
+                if (basic >= 16000) {
+                    return {
+                        ratePct: 40,
+                        amount: Math.max(7000, basic * 0.40)
+                    };
+                }
+                return {
+                    ratePct: selectedRatePct,
+                    amount: basic * (selectedRatePct / 100)
+                };
+            }
+
+            function calc() {
+                syncDocumentTitle();
+
+                const g = +($("gr").value || 13);
+                const old = val("b30", "b30c");
+                const dr = val("bd", "bdc");
+                if (!old || !dr) {
+                    $("out").classList.add("hide");
+                    return;
+                }
+
+                const os = OLD[g][0];
+                const ns = NEW[g];
+                const oldInc = $("inc").checked;
+                let full, fxs = [], eq = null, incv = 0;
+
+                if (+$("o_new").value > 0) {
+                    full = +$("o_new").value;
+                    fxs.push(`নতুন স্কেলে নির্ধারিত পূর্ণ মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(full))}`);
+                } else if (g === 1) {
+                    full = ns[0];
+                    fxs.push(`১ম গ্রেডের নির্ধারিত বেতন: ${boldAmt("৳" + bn(full))}`);
+                } else {
+                    const diff = old - os;
+                    const t = ns[0] + diff;
+                    let i = ns.findIndex(x => x >= t);
+                    if (i < 0) i = ns.length - 1;
+                    fxs.push(`বর্তমান বেতন − পুরাতন প্রারম্ভিক ধাপ = ${bn(old)} − ${bn(os)} = ${boldAmt(bn(diff))}`);
+                    fxs.push(`নতুন প্রারম্ভিক ধাপ + পার্থক্য = ${bn(ns[0])} + ${bn(diff)} = ${boldAmt(bn(t))}`);
+                    fxs.push(ns[i] === t ? `সমান ধাপ আছে: ${boldAmt("৳" + bn(ns[i]))}` : `সমান ধাপ নেই, পরবর্তী উচ্চতর ধাপ: ${boldAmt("৳" + bn(ns[i]))}`);
+                    eq = ns[i];
+                    if (oldInc && i < ns.length - 1 && !(g === 11 && ns[i] === 42800)) i++;
+                    full = ns[i];
+                    incv = full - eq;
+                    fxs.push(oldInc
+                        ? `১ জুলাই ২০২৬-এর বার্ষিক বেতনবৃদ্ধিসহ পূর্ণ নতুন মূল বেতন: ${boldAmt("৳" + bn(full))}`
+                        : `বার্ষিক বেতনবৃদ্ধি যোগ হয়নি। পূর্ণ নতুন মূল বেতন: ${boldAmt("৳" + bn(full))}`);
+                }
+
+                const pct = g <= 9 ? 0.4 : 0.5;
+                const part1 = eq !== null ? +((eq - old) * pct).toFixed(2) : +((full - old) * pct).toFixed(2);
+                let instB = +(old + part1 + (eq !== null ? incv : 0)).toFixed(2);
+
+                if (g === 11 && old === 28790 && !(+$("o_inst").value > 0)) {
+                    instB = oldInc ? 37895 : 35795;
+                    fxs.push(`নির্ধারিত অনুযায়ী প্রথম ধাপে (জুলাই–ডিসেম্বর ২০২৬) প্রাপ্য মূল বেতন${oldInc ? " (ইনক্রিমেন্টসহ)" : ""}: ${boldAmt("৳" + bn(instB))}`);
+                } else if (g === 12 && old === 21380 && !(+$("o_inst").value > 0)) {
+                    instB = oldInc ? 30925 : 28690;
+                    fxs.push(`নির্ধারিত অনুযায়ী প্রথম ধাপে (জুলাই–ডিসেম্বর ২০২৬) প্রাপ্য মূল বেতন${oldInc ? " (ইনক্রিমেন্টসহ)" : ""}: ${boldAmt("৳" + bn(instB))}`);
+                } else if (+$("o_inst").value > 0) {
+                    instB = +$("o_inst").value;
+                    fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(instB))}`);
+                } else if (eq !== null) {
+                    fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(eq)} − ${bn(old)} = ${bn(eq - old)}; ${bn(pct * 100)}% = ${bn(part1)}; প্রাপ্য বেতন = ${bn(old)} + ${bn(part1)} = ${bn(old + part1)}; ইনক্রিমেন্টসহ (জুলাই–ডিসেম্বর ২০২৬): + ${bn(incv)} = ${boldAmt("৳" + bn(instB))}`);
+                } else {
+                    fxs.push(`প্রথম ধাপ (জুলাই–ডিসেম্বর ২০২৬): বৃদ্ধির ${bn(pct * 100)}% = ${bn(old)} + ${bn(pct * 100)}% × (${bn(full)} − ${bn(old)}) = ${boldAmt("৳" + bn(instB))}`);
+                }
+
+                if (eq !== null) {
+                    const p2 = +((eq - old) * (g <= 9 ? 0.3 : 0.25)).toFixed(2);
+                    fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g <= 9 ? 30 : 25)}% (${bn(p2)}) যোগে ${boldAmt("৳" + bn(instB + p2))}; ১ জুলাই ২০২৭: পূর্ণ ${boldAmt("৳" + bn(full))}`);
+                }
+
+                $("fx").innerHTML = fxs
+                    .map((x, idx) => `<li><span class="sub-no">১.${(idx + 1).toLocaleString('bn-BD')}</span> ${x}</li>`)
+                    .join("");
+
+                const selectedRate = parseFloat($("hr").value) || 45;
+                const hrExpectedObj = calcHouseRent(old, selectedRate);
+                const hrDrawnObj = calcHouseRent(dr, selectedRate);
+
+                const hrE = hrExpectedObj.amount;
+                const hrD = +$("o_hr").value > 0 ? +$("o_hr").value : hrDrawnObj.amount;
+                const sp = +$("o_sp").value > 0 ? +$("o_sp").value : (g <= 9 ? (dr * 0.10) : Math.max(1500, (dr * 0.15)));
+
+                const basicDiff = instB - dr;
+                const houseDiff = hrE - hrD;
+                const mon = basicDiff + houseDiff - sp;
+                const m = +$("mo").value === 4 ? 4 : 3;
+                const names = ["জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+
+                const adjDec = (v, isMonthlyTotal = false) => {
+                    const cls = isMonthlyTotal ? "mon-bold" : "neg";
+                    return v < 0
+                        ? `<span class="${cls}">−${Math.abs(v).toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`
+                        : `<span class="${cls}">${v.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
+                };
+
+                let h = `<tr><th>বিবরণ</th><th>প্রাপ্য (নতুন আদেশে)</th><th>গৃহীত (যা তুলেছেন)</th><th>সমন্বয় (প্রাপ্য − গৃহীত)</th></tr>`;
+                h += row(["মূল বেতন", bn(instB), bn(dr), adjDec(basicDiff)]);
+                h += row([
+                    `বাড়ি ভাড়া (প্রাপ্য ${bn(hrExpectedObj.ratePct)}% / গৃহীত ${bn(hrDrawnObj.ratePct)}%, ১৬,০০০+ হলে ৪০% ও ন্যূনতম ৭,০০০/-)`,
+                    fmtDec(hrE),
+                    fmtDec(hrD),
+                    adjDec(houseDiff)
+                ]);
+                h += row([
+                    `বিশেষ সুবিধা (${g <= 9 ? "১০%" : "১৫%"}) — ১ জুলাই ২০২৬ থেকে বিলুপ্ত`,
+                    "০",
+                    fmtDec(sp),
+                    adjDec(-sp)
+                ]);
+                h += row(["মাসিক বকেয়া", "", "", adjDec(mon, true)], "tot");
+                $("tb").innerHTML = h;
+
+                let rows = `<table><tr><th>মাস</th><th>মাসিক বকেয়া</th></tr>`;
+                for (let i = 0; i < m; i++) rows += row([names[i] + " ২০২৬", adjDec(mon)]);
+
+                const totalDue = mon * m;
+                rows += row([`সর্বমোট বকেয়া (${bn(m)} মাস)`, adjDec(totalDue)], "tot") + "</table>";
+                $("mn").innerHTML = rows + `<p class="big">৳ ${totalDue < 0 ? "−" : ""}${Math.abs(totalDue).toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>`;
+
+                const n = $("nm").value.trim();
+                const d = $("dg").value.trim();
+                const o = $("of").value.trim();
+                const gpfP = $("gpfPage").value.trim();
+                const vol = $("volNo").value.trim();
+
+                const line1 = [
+                    n && `<b>নাম:</b> ${n}`,
+                    d && `<b>পদবি:</b> ${d}`,
+                    o && `<b>প্রতিষ্ঠান:</b> ${o}`
+                ].filter(Boolean).join(" &nbsp;|&nbsp; ");
+
+                const line2 = [
+                    `<b>সার্ভিস বুক পৃষ্ঠা নং:</b> ${gpfP || '<span class="write-blank"></span>'}`,
+                    `<b>ভলিউম নং:</b> ${vol || '<span class="write-blank"></span>'}`,
+                    `<b>গ্রেড:</b> ${bn(g)}`
+                ].join(" &nbsp;|&nbsp; ");
+
+                $("who").innerHTML =
+                    (line1 ? `<div class="who-primary">${line1}</div>` : "") +
+                    `<div class="who-secondary">${line2}</div>`;
+
+                $("out").classList.remove("hide");
+            }
+
+            window.applyT = function () {
+                const o = parse($("tOld").value), n = parse($("tNew").value);
+                for (const g in o) OLD[g] = o[g];
+                for (const g in n) NEW[g] = n[g];
+                fillSteps();
+                calc();
+            };
+
+            function init() {
+                if (!$("gr").value) $("gr").value = "13";
+                if (!$("hr").value) $("hr").value = "45";
+                $("lc").value = "45";
+                if (!["3", "4"].includes($("mo").value)) $("mo").value = "3";
+
+                $("tOld").value = txt(OLD);
+                $("tNew").value = txt(NEW);
+
+                fillSteps();
+                syncDocumentTitle();
+
+                $("nm").addEventListener("input", syncDocumentTitle);
+
+                $("gr").addEventListener("change", () => {
+                    fillSteps();
+                    calc();
+                });
+
+                document.querySelectorAll("input").forEach(e => {
+                    e.addEventListener("input", calc);
+                    e.addEventListener("change", calc);
+                });
+
+                document.querySelectorAll("select").forEach(e => {
+                    if (e.id !== "gr") {
+                        e.addEventListener("change", calc);
+                    }
+                });
+
+                if (window.lucide && typeof window.lucide.createIcons === "function") {
+                    window.lucide.createIcons();
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
