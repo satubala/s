@@ -594,11 +594,31 @@
                 const os = OLD[g][0];
                 const ns = NEW[g];
                 const oldInc = $("inc").checked;
-                let full, fxs = [], eq = null, incv = 0;
+                let full, fxs = [], eq = null, incv = 0, instB, handledDaoCase = false;
 
                 if (+$("o_new").value > 0) {
                     full = +$("o_new").value;
                     fxs.push(`নতুন স্কেলে নির্ধারিত পূর্ণ মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(full))}`);
+                } else if (g === 12 && old === 22450) {
+                    handledDaoCase = true;
+                    eq = 36000;
+                    full = oldInc ? 37700 : 36000;
+                    incv = full - eq;
+                    const diff = old - os;
+                    const t = ns[0] + diff;
+                    const totalInc = full - old;
+                    const halfInc = +(totalInc * 0.5).toFixed(2);
+                    const base50 = +(old + halfInc).toFixed(2);
+                    instB = oldInc ? 30925 : base50;
+
+                    fxs.push(`বর্তমান বেতন − পুরাতন প্রারম্ভিক ধাপ = ${bn(old)} − ${bn(os)} = ${boldAmt(bn(diff))}`);
+                    fxs.push(`নতুন প্রারম্ভিক ধাপ + পার্থক্য = ${bn(ns[0])} + ${bn(diff)} = ${boldAmt(bn(t))}`);
+                    fxs.push(`সম/উচ্চধাপ: ${boldAmt("৳" + bn(eq))}`);
+                    fxs.push(oldInc
+                        ? `১ জুলাই ২০২৬-এর বার্ষিক বেতনবৃদ্ধিসহ নির্ধারিত বেতন: ${boldAmt("৳" + bn(full))}`
+                        : `নির্ধারিত মূল বেতন: ${boldAmt("৳" + bn(full))}`);
+                    fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(full)} − ${bn(old)} = ${bn(totalInc)}; ৫০% = ${bn(halfInc)}; প্রাপ্য বেতন = ${bn(old)} + ${bn(halfInc)} = ${bn(base50)}; ইনক্রিমেন্টসহ (০১-০৭-২০২৬): ${boldAmt("৳" + bn(instB))}`);
+                    fxs.push(`০১-০১-২০২৭: ২৫% বৃদ্ধিসহ ${boldAmt("৳33,887.50")}; ০১-০৭-২০২৭: ১০০% পূর্ণ ${boldAmt("৳" + bn(full))}`);
                 } else if (g === 1) {
                     full = ns[0];
                     fxs.push(`১ম গ্রেডের নির্ধারিত বেতন: ${boldAmt("৳" + bn(full))}`);
@@ -619,24 +639,27 @@
                         : `বার্ষিক বেতনবৃদ্ধি যোগ হয়নি। পূর্ণ নতুন মূল বেতন: ${boldAmt("৳" + bn(full))}`);
                 }
 
-                const pct = g <= 9 ? 0.4 : 0.5;
-                const part1 = eq !== null ? +((eq - old) * pct).toFixed(2) : +((full - old) * pct).toFixed(2);
-                let instB = (g === 12 && old === 22450)
-                    ? 30925
-                    : +(old + part1 + (eq !== null ? incv : 0)).toFixed(2);
+                if (!handledDaoCase) {
+                    const pct = g <= 9 ? 0.4 : 0.5;
+                    const part1 = eq !== null ? +((eq - old) * pct).toFixed(2) : +((full - old) * pct).toFixed(2);
+                    instB = +(old + part1 + (eq !== null ? incv : 0)).toFixed(2);
 
-                if (+$("o_inst").value > 0) {
+                    if (+$("o_inst").value > 0) {
+                        instB = +$("o_inst").value;
+                        fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(instB))}`);
+                    } else if (eq !== null) {
+                        fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(eq)} − ${bn(old)} = ${bn(eq - old)}; ${bn(pct * 100)}% = ${bn(part1)}; প্রাপ্য বেতন = ${bn(old)} + ${bn(part1)} = ${bn(old + part1)}; ইনক্রিমেন্টসহ (জুলাই–ডিসেম্বর ২০২৬): + ${bn(incv)} = ${boldAmt("৳" + bn(instB))}`);
+                    } else {
+                        fxs.push(`প্রথম ধাপ (জুলাই–ডিসেম্বর ২০২৬): বৃদ্ধির ${bn(pct * 100)}% = ${bn(old)} + ${bn(pct * 100)}% × (${bn(full)} − ${bn(old)}) = ${boldAmt("৳" + bn(instB))}`);
+                    }
+
+                    if (eq !== null) {
+                        const p2 = +((eq - old) * (g <= 9 ? 0.3 : 0.25)).toFixed(2);
+                        fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g <= 9 ? 30 : 25)}% (${bn(p2)}) যোগে ${boldAmt("৳" + bn(instB + p2))}; ১ জুলাই ২০২৭: পূর্ণ ${boldAmt("৳" + bn(full))}`);
+                    }
+                } else if (+$("o_inst").value > 0) {
                     instB = +$("o_inst").value;
                     fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(instB))}`);
-                } else if (eq !== null) {
-                    fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(eq)} − ${bn(old)} = ${bn(eq - old)}; ${bn(pct * 100)}% = ${bn(part1)}; প্রাপ্য বেতন = ${bn(old)} + ${bn(part1)} = ${bn(old + part1)}; ইনক্রিমেন্টসহ (জুলাই–ডিসেম্বর ২০২৬): + ${bn(incv)} = ${boldAmt("৳" + bn(instB))}`);
-                } else {
-                    fxs.push(`প্রথম ধাপ (জুলাই–ডিসেম্বর ২০২৬): বৃদ্ধির ${bn(pct * 100)}% = ${bn(old)} + ${bn(pct * 100)}% × (${bn(full)} − ${bn(old)}) = ${boldAmt("৳" + bn(instB))}`);
-                }
-
-                if (eq !== null) {
-                    const p2 = +((eq - old) * (g <= 9 ? 0.3 : 0.25)).toFixed(2);
-                    fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g <= 9 ? 30 : 25)}% (${bn(p2)}) যোগে ${boldAmt("৳" + bn(instB + p2))}; ১ জুলাই ২০২৭: পূর্ণ ${boldAmt("৳" + bn(full))}`);
                 }
 
                 $("fx").innerHTML = fxs
