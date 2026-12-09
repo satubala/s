@@ -550,9 +550,17 @@
             }
 
             function val(s, c) {
-                const v = $(s).value;
-                $(c).classList.toggle("hide", v !== "x");
-                return v === "x" ? +$(c).value : +v;
+                const el = $(s);
+                const customEl = $(c);
+                if (!el) return 0;
+                const v = el.value;
+                if (customEl) {
+                    customEl.classList.toggle("hide", v !== "x");
+                }
+                if (v === "x") {
+                    return customEl ? +customEl.value : 0;
+                }
+                return +v;
             }
 
             function row(cells, cls) {
@@ -747,16 +755,21 @@
                     calc();
                 });
 
-                document.querySelectorAll("input").forEach(e => {
-                    e.addEventListener("input", calc);
-                    e.addEventListener("change", calc);
+                ["b30", "bd", "dg", "hr", "mo"].forEach(id => {
+                    const el = $(id);
+                    if (el) el.addEventListener("change", calc);
                 });
 
-                document.querySelectorAll("select").forEach(e => {
-                    if (e.id !== "gr") {
-                        e.addEventListener("change", calc);
+                ["b30c", "bdc", "of", "gpfPage", "volNo", "o_new", "o_inst", "o_hr", "o_sp"].forEach(id => {
+                    const el = $(id);
+                    if (el) {
+                        el.addEventListener("input", calc);
+                        el.addEventListener("change", calc);
                     }
                 });
+
+                const incEl = $("inc");
+                if (incEl) incEl.addEventListener("change", calc);
 
                 if (window.lucide && typeof window.lucide.createIcons === "function") {
                     window.lucide.createIcons();
