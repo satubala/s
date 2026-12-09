@@ -342,7 +342,7 @@
             <h1>জাতীয় বেতনস্কেল ২০২৬ — বকেয়া বিল ক্যালকুলেটর</h1>
             <p class="sub">গ্রেড, ৩০ জুন ২০২৬-এর মূল বেতন ও জুলাই ২০২৬-এ গৃহীত মূল বেতন দিলেই নতুন মূল বেতন, বিশেষ সুবিধা ও বাড়ি ভাড়া সমন্বয়সহ বকেয়া বিবরণী তৈরি হবে।</p>
             
-            <div class="warn"><b>লক্ষ্য করুন:</b> নতুন স্কেলের ধাপগুলো প্রকাশিত সূত্র থেকে নেওয়া এবং কিছু গ্রেডের অঙ্ক নিশ্চিত নয়। ব্যবহারের আগে নিচের “স্কেল টেবিল” গেজেট (এস.আর.ও. ৩৪৭-আইন/২০২৬) দেখে মিলিয়ে নিন। এটি অনানুষ্ঠানিক হিসাব; চূড়ান্ত নির্ধারণ iBAS++ এ হবে।</div>
+            <div class="warn"><b>লক্ষ্য করুন:</b> নতুন স্কেলের ধাপগুলো গেজেটের নির্ধারিত ধাপ অনুযায়ী সংযুক্ত করা হয়েছে। ব্যবহারের আগে “স্কেল টেবিল” দেখে প্রয়োজনে মিলিয়ে নিন। এটি অনানুষ্ঠানিক হিসাব; চূড়ান্ত নির্ধারণ iBAS++ এ হবে।</div>
 
             <div class="card">
                 <h2>ব্যক্তিগত তথ্য (বিবরণীর শিরোনামে আসবে)</h2>
@@ -476,6 +476,7 @@
             const bn = n => (+n.toFixed(2)).toLocaleString('bn-BD');
             const boldAmt = valStr => `<strong class="amt-bold">${valStr}</strong>`;
             const DEFAULT_TITLE = "বকেয়া বেতন";
+
             const OS = {
                 1:[78000,78000], 2:[66000,76490], 3:[56500,74400], 4:[50000,71200],
                 5:[43000,69850], 6:[35500,67010], 7:[29000,63410], 8:[23000,55000],
@@ -484,13 +485,11 @@
                 17:[8800,21310], 18:[8600,20570], 19:[8500,20010], 20:[8250,19030]
             };
 
-            function gen(s, m, r, up) {
+            function genOld(s, m) {
                 const a = [s];
-                let v = s, k = 0;
+                let v = s;
                 while (v < m) {
-                    k++;
-                    const x = +((up ? v * 1.05 : s * Math.pow(1.05, k)) / r).toFixed(6);
-                    let n = Math.ceil(x) * r;
+                    const n = Math.ceil((v * 1.05) / 10) * 10;
                     if (n >= m) {
                         if (m > v) a.push(m);
                         break;
@@ -503,7 +502,7 @@
 
             let OLD = {};
             for (const g in OS) {
-                OLD[g] = gen(OS[g][0], OS[g][1], 10, true);
+                OLD[g] = genOld(OS[g][0], OS[g][1]);
             }
 
             let NEW = {
@@ -608,7 +607,7 @@
                 const os = OLD[g][0];
                 const ns = NEW[g];
                 const oldInc = $("inc").checked;
-                let full, fxs = [], eq = null, incv = 0;
+                let full, fxs = [], eq = null;
 
                 if (+$("o_new").value > 0) {
                     full = +$("o_new").value;
@@ -627,27 +626,25 @@
                     eq = ns[i];
                     if (oldInc && i < ns.length - 1) i++;
                     full = ns[i];
-                    incv = full - eq;
                     fxs.push(oldInc
                         ? `১ জুলাই ২০২৬-এর বার্ষিক বেতনবৃদ্ধিসহ পূর্ণ নতুন মূল বেতন: ${boldAmt("৳" + bn(full))}`
                         : `বার্ষিক বেতনবৃদ্ধি যোগ হয়নি। পূর্ণ নতুন মূল বেতন: ${boldAmt("৳" + bn(full))}`);
                 }
 
                 const pct = g <= 9 ? 0.4 : 0.5;
-                const part1 = eq !== null ? +((eq - old) * pct).toFixed(2) : +((full - old) * pct).toFixed(2);
-                let instB = +(old + part1 + (eq !== null ? incv : 0)).toFixed(2);
+                const totalDiff = full - old;
+                const part1 = +(totalDiff * pct).toFixed(2);
+                let instB = +(old + part1).toFixed(2);
 
                 if (+$("o_inst").value > 0) {
                     instB = +$("o_inst").value;
                     fxs.push(`প্রথম ধাপে প্রাপ্য মূল বেতন (হাতে দেওয়া অঙ্ক): ${boldAmt("৳" + bn(instB))}`);
-                } else if (eq !== null) {
-                    fxs.push(`বেতন বৃদ্ধির পরিমাণ = ${bn(eq)} − ${bn(old)} = ${bn(eq - old)}; ${bn(pct * 100)}% = ${bn(part1)}; প্রাপ্য বেতন = ${bn(old)} + ${bn(part1)} = ${bn(old + part1)}; ইনক্রিমেন্টসহ (জুলাই–ডিসেম্বর ২০২৬): + ${bn(incv)} = ${boldAmt("৳" + bn(instB))}`);
                 } else {
-                    fxs.push(`প্রথম ধাপ (জুলাই–ডিসেম্বর ২০২৬): বৃদ্ধির ${bn(pct * 100)}% = ${bn(old)} + ${bn(pct * 100)}% × (${bn(full)} − ${bn(old)}) = ${boldAmt("৳" + bn(instB))}`);
+                    fxs.push(`প্রথম ধাপ (জুলাই–ডিসেম্বর ২০২৬): বেতন বৃদ্ধির ${bn(pct * 100)}% = ${bn(old)} + ${bn(pct * 100)}% × (${bn(full)} − ${bn(old)}) = ${bn(old)} + ${bn(part1)} = ${boldAmt("৳" + bn(instB))}`);
                 }
 
                 if (eq !== null) {
-                    const p2 = +((eq - old) * (g <= 9 ? 0.3 : 0.25)).toFixed(2);
+                    const p2 = +(totalDiff * (g <= 9 ? 0.3 : 0.25)).toFixed(2);
                     fxs.push(`১ জানুয়ারি ২০২৭: পরবর্তী ${bn(g <= 9 ? 30 : 25)}% (${bn(p2)}) যোগে ${boldAmt("৳" + bn(instB + p2))}; ১ জুলাই ২০২৭: পূর্ণ ${boldAmt("৳" + bn(full))}`);
                 }
 
