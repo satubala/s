@@ -73,8 +73,9 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);padding:14px 16px;bor
 details[open] summary{margin-bottom:10px}
 .net{margin-top:12px;padding:12px;text-align:center;border:2px solid var(--accent);border-radius:14px;background:var(--hl);color:var(--accent);font-size:1.15rem;font-weight:800}
 .zone-sw{margin-top:18px}
-footer{max-width:1000px;margin:30px auto 0;padding:18px 15px;border-top:4px double var(--border);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.8rem;color:var(--dim)}
-footer a{color:var(--accent);font-weight:700;text-decoration:none}
+footer{max-width:1000px;margin:30px auto 0;padding:18px 15px;border-top:4px double var(--border);display:flex;flex-direction:row;justify-content:center;align-items:center;gap:10px;font-size:.8rem;color:var(--dim)}
+#topBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border:0;border-radius:50%;background:var(--accent);color:var(--btn-text);font-size:1.4rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility .25s;z-index:50}
+#topBtn.show{opacity:1;visibility:visible;transform:none}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"নতুন পে স্কেল ২০২৬ বেতন ক্যালকুলেটর","url":"https://satu.pro.bd/","description":"বাংলাদেশ সরকারি চাকরিজীবীদের নতুন পে স্কেল ২০২৬ অনুযায়ী গ্রেড ১ থেকে ২০ পর্যন্ত বেতন নির্ধারণ, পর্যায়ভিত্তিক বেতন ও ভাতা হিসাব করার অনলাইন ক্যালকুলেটর।","applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":"bn","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"satu.pro.bd","url":"https://satu.pro.bd/","logo":"https://satu.pro.bd/logo.png"}}
@@ -171,8 +172,9 @@ footer a{color:var(--accent);font-weight:700;text-decoration:none}
 
 <footer>
   <span>© Satu</span>
-  <a href="#" id="topLink">Top ↑</a>
 </footer>
+
+<button type="button" id="topBtn" aria-label="উপরে যান" title="উপরে যান">↑</button>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -417,7 +419,16 @@ $('resetButton').addEventListener('click', () => {
   window.scrollTo({top: 0, behavior: 'smooth'});
 });
 
-$('topLink').addEventListener('click', e => { e.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+// Floating "back to top" button: appears only when the user reaches the bottom of the page
+function checkTop() {
+  const de = document.documentElement;
+  const scrollable = de.scrollHeight > window.innerHeight + 100;
+  const atBottom = window.scrollY + window.innerHeight >= de.scrollHeight - 120;
+  $('topBtn').classList.toggle('show', scrollable && atBottom);
+}
+window.addEventListener('scroll', checkTop, {passive: true});
+window.addEventListener('resize', checkTop);
+$('topBtn').addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
 
 // Restore last inputs
 try {
