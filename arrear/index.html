@@ -406,7 +406,7 @@
                         </select>
                     </div>
                     <div>
-                        <label for="hr">বাড়ি ভাড়ার হার (%) <span class="hint">মূল বেতন ১৬,০০০+ হলে ৪০%</span></label>
+                        <label for="hr">বাড়ি ভাড়ার হার (%)</label>
                         <select id="hr">
                             <option value="35">৩৫%</option>
                             <option value="40">৪০%</option>
@@ -583,12 +583,7 @@
             }
 
             function calcHouseRent(basic, selectedRatePct) {
-                if (basic >= 16000) {
-                    return {
-                        ratePct: 40,
-                        amount: Math.max(7000, basic * 0.40)
-                    };
-                }
+                // ব্যবহারকারী যে হার নির্বাচন করবেন, সেই হারেই বাড়ি ভাড়া হিসাব হবে।
                 return {
                     ratePct: selectedRatePct,
                     amount: basic * (selectedRatePct / 100)
@@ -680,7 +675,7 @@
                 let h = `<tr><th>বিবরণ</th><th>প্রাপ্য (নতুন আদেশে)</th><th>গৃহীত (যা তুলেছেন)</th><th>সমন্বয় (প্রাপ্য − গৃহীত)</th></tr>`;
                 h += row(["মূল বেতন", bn(instB), bn(dr), adjDec(bd)]);
                 h += row([
-                    `বাড়ি ভাড়া (প্রাপ্য ${bn(hrExpectedObj.ratePct)}% / গৃহীত ${bn(hrDrawnObj.ratePct)}%, ১৬,০০০+ হলে ৪০%)`,
+                    `বাড়ি ভাড়া (প্রাপ্য ${bn(hrExpectedObj.ratePct)}% / গৃহীত ${bn(hrDrawnObj.ratePct)}%, নির্বাচিত হার)`,
                     fmtDec(hrE),
                     fmtDec(hrD),
                     adjDec(hd)
