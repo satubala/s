@@ -212,6 +212,129 @@
         footer { background: var(--header-bg); padding: 20px; border-top: 1px solid var(--border-color); text-align: center; margin-top: auto; }
         .footer-legal { font-size: 0.75rem; color: var(--text-dim); line-height: 1.5; }
 
+
+        /* --- Ultra Premium Motion System (lightweight CSS + vanilla JS) --- */
+        @keyframes ccmsPageIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ccmsCardIn {
+            from { opacity: 0; transform: translateY(15px) scale(.992); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes ccmsResultIn {
+            from { opacity: 0; transform: translateY(13px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ccmsSoftGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(23,23,23,0); }
+            50% { box-shadow: 0 0 0 4px rgba(23,23,23,.055); }
+        }
+        @keyframes ccmsRipple {
+            to { transform: scale(3.2); opacity: 0; }
+        }
+
+        body.motion-ready .wrap > .noprint,
+        body.motion-ready .wrap > .card,
+        body.motion-ready .wrap > details,
+        body.motion-ready footer {
+            animation: ccmsPageIn .68s cubic-bezier(.2,.75,.25,1) both;
+        }
+        body.motion-ready .wrap > .card:nth-of-type(2) { animation-delay: .08s; }
+        body.motion-ready .wrap > .card:nth-of-type(3) { animation-delay: .15s; }
+        body.motion-ready .wrap > details { animation-delay: .22s; }
+
+        .card {
+            transition: transform .28s cubic-bezier(.2,.75,.25,1),
+                        box-shadow .28s ease, border-color .28s ease;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .wrap > .card:not(#out):hover,
+            .wrap > details.card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 28px rgba(0,0,0,.065);
+                border-color: #a3a3a3;
+            }
+        }
+
+        input, select, textarea {
+            transition: border-color .22s ease, box-shadow .22s ease,
+                        background-color .22s ease, transform .22s ease;
+        }
+        input:focus, select:focus, textarea:focus {
+            animation: ccmsSoftGlow .8s ease;
+        }
+
+        button {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            transition: transform .2s ease, box-shadow .2s ease,
+                        background-color .2s ease, border-color .2s ease;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(0,0,0,.13);
+            }
+        }
+        button:active { transform: translateY(0) scale(.975); }
+        button .ccms-ripple {
+            position: absolute;
+            z-index: -1;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.28);
+            pointer-events: none;
+            transform: scale(0);
+            animation: ccmsRipple .58s ease-out forwards;
+        }
+
+        #out.result-reveal {
+            animation: ccmsResultIn .62s cubic-bezier(.2,.75,.25,1) both;
+        }
+        #out.result-reveal .who-box,
+        #out.result-reveal > h2,
+        #out.result-reveal .scroll,
+        #out.result-reveal #mn,
+        #out.result-reveal .sign,
+        #out.result-reveal > .hint {
+            animation: ccmsResultIn .55s cubic-bezier(.2,.75,.25,1) both;
+        }
+        #out.result-reveal .who-box { animation-delay: .04s; }
+        #out.result-reveal > h2:nth-of-type(1) { animation-delay: .09s; }
+        #out.result-reveal #fx { animation: ccmsResultIn .55s ease both; animation-delay: .13s; }
+        #out.result-reveal .scroll { animation-delay: .19s; }
+        #out.result-reveal #mn { animation-delay: .25s; }
+        #out.result-reveal .sign { animation-delay: .31s; }
+
+        #fx li {
+            animation: ccmsResultIn .38s ease both;
+        }
+        #fx li:nth-child(2) { animation-delay: .035s; }
+        #fx li:nth-child(3) { animation-delay: .07s; }
+        #fx li:nth-child(4) { animation-delay: .105s; }
+        #fx li:nth-child(5) { animation-delay: .14s; }
+
+        .big {
+            display: inline-block;
+            transform-origin: left center;
+            transition: text-shadow .25s ease;
+        }
+        #mn .big.counter-running {
+            text-shadow: 0 2px 14px rgba(0,0,0,.12);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
         /* --- Single-Page A4 Print Optimization --- */
         @page {
             size: A4 portrait;
@@ -219,6 +342,13 @@
         }
 
         @media print {
+
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                box-shadow: none !important;
+                transform: none !important;
+            }
             html, body {
                 width: 100%;
                 height: auto;
@@ -474,6 +604,74 @@
     <script>
         (function () {
             const $ = id => document.getElementById(id);
+
+            // Lightweight animation helpers: no external animation library required.
+            const motionReduced = window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            function animateMoneyCounter(el, target) {
+                if (!el) return;
+                const formatted = v => {
+                    const sign = v < 0 ? "−" : "";
+                    return "৳ " + sign + Math.abs(v).toLocaleString("bn-BD", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                };
+                const previous = Number(el.dataset.counterValue || 0);
+                const destination = Number(target) || 0;
+                el.dataset.counterValue = String(destination);
+
+                if (motionReduced) {
+                    el.textContent = formatted(destination);
+                    return;
+                }
+
+                const token = (Number(el.dataset.counterToken) || 0) + 1;
+                el.dataset.counterToken = String(token);
+                const start = performance.now();
+                const duration = 950;
+                el.classList.add("counter-running");
+
+                function tick(now) {
+                    if (Number(el.dataset.counterToken) !== token) return;
+                    const progress = Math.min(1, (now - start) / duration);
+                    const eased = 1 - Math.pow(1 - progress, 4);
+                    const value = previous + (destination - previous) * eased;
+                    el.textContent = formatted(progress === 1 ? destination : value);
+                    if (progress < 1) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        el.classList.remove("counter-running");
+                    }
+                }
+                requestAnimationFrame(tick);
+            }
+
+            function revealResults() {
+                const output = $("out");
+                output.classList.remove("result-reveal");
+                // Reflow restarts the entrance animation only on the first reveal.
+                void output.offsetWidth;
+                output.classList.add("result-reveal");
+            }
+
+            function addButtonRipples() {
+                document.querySelectorAll("button").forEach(button => {
+                    if (button.dataset.rippleReady) return;
+                    button.dataset.rippleReady = "1";
+                    button.addEventListener("click", event => {
+                        if (motionReduced) return;
+                        const rect = button.getBoundingClientRect();
+                        const ripple = document.createElement("span");
+                        ripple.className = "ccms-ripple";
+                        ripple.style.left = (event.clientX - rect.left - 9) + "px";
+                        ripple.style.top = (event.clientY - rect.top - 9) + "px";
+                        button.appendChild(ripple);
+                        ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+                    });
+                });
+            }
             const bn = n => (+n.toFixed(2)).toLocaleString('bn-BD');
             const boldAmt = valStr => `<strong class="amt-bold">${valStr}</strong>`;
             const DEFAULT_TITLE = "বকেয়া বেতন";
@@ -598,6 +796,7 @@
                 const dr = val("bd", "bdc");
                 if (!old || !dr) {
                     $("out").classList.add("hide");
+                    $("out").dataset.hasRevealed = "";
                     return;
                 }
 
@@ -695,6 +894,7 @@
                 const totalDue = mon * m;
                 rows += row([`সর্বমোট বকেয়া (${bn(m)} মাস)`, adjDec(totalDue)], "tot") + "</table>";
                 $("mn").innerHTML = rows + `<p class="big">৳ ${totalDue < 0 ? "−" : ""}${Math.abs(totalDue).toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>`;
+                animateMoneyCounter($("mn").querySelector(".big"), totalDue);
 
                 const n = $("nm").value.trim();
                 const d = $("dg").value.trim();
@@ -718,7 +918,12 @@
                     (line1 ? `<div class="who-primary">${line1}</div>` : "") +
                     `<div class="who-secondary">${line2}</div>`;
 
+                const wasHidden = $("out").classList.contains("hide");
                 $("out").classList.remove("hide");
+                if (wasHidden || !$("out").dataset.hasRevealed) {
+                    revealResults();
+                    $("out").dataset.hasRevealed = "1";
+                }
             }
 
             window.applyT = function () {
@@ -730,6 +935,10 @@
             };
 
             function init() {
+                if (!motionReduced) {
+                    requestAnimationFrame(() => document.body.classList.add("motion-ready"));
+                }
+                addButtonRipples();
                 if (!$("gr").value) $("gr").value = "13";
                 if (!$("hr").value) $("hr").value = "45";
                 $("lc").value = "45";
@@ -759,6 +968,20 @@
                     window.lucide.createIcons();
                 }
             }
+
+
+            window.addEventListener("beforeprint", () => {
+                document.querySelectorAll("#mn .big").forEach(el => {
+                    const target = Number(el.dataset.counterValue);
+                    if (Number.isFinite(target)) {
+                        const sign = target < 0 ? "−" : "";
+                        el.textContent = "৳ " + sign + Math.abs(target).toLocaleString("bn-BD", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    }
+                });
+            });
 
             if (document.readyState === "loading") {
                 document.addEventListener("DOMContentLoaded", init);
